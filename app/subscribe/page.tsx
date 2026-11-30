@@ -46,7 +46,7 @@ export default function SubscribePage() {
             Want first dibs on Smoky Mountain deals?
           </h1>
           <p className="mt-4 text-lg text-cream/90">
-            Good stuff only, no spam - deals, dates, and what&apos;s happening around the Smokies.
+            Good stuff only. No spam. Deals, dates, and what&apos;s happening around the Smokies.
           </p>
 
           <div className="mt-8 flex justify-center">
@@ -54,14 +54,8 @@ export default function SubscribePage() {
           </div>
 
           <p className="mt-4 text-xs text-cream/70">
-            No spam, ever - unsubscribe anytime.
+            No spam - ever. Unsubscribe anytime.
           </p>
-
-          <div className="relative mt-6 h-10 overflow-hidden" aria-hidden="true">
-            <div className="walking-bear absolute bottom-0 text-3xl">
-              <span className="walking-bear-bob inline-block">🐻</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
