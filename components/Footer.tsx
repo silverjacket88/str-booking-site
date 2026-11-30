@@ -1,25 +1,33 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
 import NewsletterSignup from "@/components/NewsletterSignup";
 
 export default function Footer() {
+  const pathname = usePathname();
+  const hideNewsletterBox = pathname === "/subscribe";
+
   return (
     <footer className="border-t border-line/70 bg-cream-dark">
       <div className="mx-auto max-w-7xl px-6 py-14">
-        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-8 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.15)] md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-display text-xl tracking-tight text-ink">
-              Hear about promotional rates, seasonal deals &amp; local events
-            </p>
-            <p className="mt-1 text-sm text-ink-soft">
-              Good stuff only, no spam - deals, dates, and what&apos;s happening around the Smokies.
-            </p>
+        {!hideNewsletterBox && (
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-8 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.15)] md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="font-display text-xl tracking-tight text-ink">
+                Hear about promotional rates, seasonal deals &amp; local events
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">
+                Good stuff only. No spam. Deals, dates, and what&apos;s happening around the Smokies.
+              </p>
+            </div>
+            <div className="md:w-auto">
+              <NewsletterSignup />
+            </div>
           </div>
-          <div className="md:w-auto">
-            <NewsletterSignup />
-          </div>
-        </div>
+        )}
 
         <div className="mt-10 grid gap-10 md:grid-cols-4">
           <div>
