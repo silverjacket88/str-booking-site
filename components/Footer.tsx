@@ -1,21 +1,19 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
-import { market } from "@/lib/data/market";
 import NewsletterSignup from "@/components/NewsletterSignup";
 
 export default function Footer() {
   return (
     <footer className="border-t border-line/70 bg-cream-dark">
       <div className="mx-auto max-w-7xl px-6 py-14">
-        <div className="flex flex-col gap-4 border-b border-line pb-10 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-8 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.15)] md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-display text-xl tracking-tight text-ink">
-              Hear about specials &amp; local events
+              Hear about promotional rates, seasonal deals &amp; local events
             </p>
             <p className="mt-1 text-sm text-ink-soft">
-              Promotions, seasonal deals, and things happening around {market.name}
-              {" "}- a few emails a month, nothing more.
+              Good stuff only, no spam - deals, dates, and what&apos;s happening around the Smokies.
             </p>
           </div>
           <div className="md:w-auto">

@@ -71,3 +71,37 @@ body {
     animation: none;
   }
 }
+
+@keyframes walk-across {
+  from {
+    left: -8%;
+  }
+  to {
+    left: 108%;
+  }
+}
+
+@keyframes walk-bob {
+  0%,
+  100% {
+    transform: translateY(0) scaleX(-1);
+  }
+  50% {
+    transform: translateY(-6px) scaleX(-1);
+  }
+}
+
+.walking-bear {
+  animation: walk-across 16s linear infinite;
+}
+
+.walking-bear-bob {
+  animation: walk-bob 0.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walking-bear,
+  .walking-bear-bob {
+    animation: none;
+  }
+}

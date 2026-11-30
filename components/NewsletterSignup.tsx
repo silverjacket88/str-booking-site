@@ -2,7 +2,11 @@
 
 import { useState, FormEvent } from "react";
 
-export default function NewsletterSignup() {
+export default function NewsletterSignup({
+  variant = "light",
+}: {
+  variant?: "light" | "dark";
+}) {
   const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -31,7 +35,7 @@ export default function NewsletterSignup() {
 
   if (status === "sent") {
     return (
-      <p className="text-sm font-medium text-forest">
+      <p className={`text-sm font-medium ${variant === "dark" ? "text-cream" : "text-forest"}`}>
         You&apos;re on the list - watch your inbox for specials and local events.
       </p>
     );
@@ -47,7 +51,11 @@ export default function NewsletterSignup() {
           placeholder="Your email address"
           className="w-full rounded-full border border-line bg-paper px-4 py-2.5 text-sm text-ink focus:border-forest focus:outline-none sm:min-w-64"
         />
-        {status === "error" && <p className="mt-1.5 text-xs text-red-700">{error}</p>}
+        {status === "error" && (
+          <p className={`mt-1.5 text-xs ${variant === "dark" ? "text-red-200" : "text-red-700"}`}>
+            {error}
+          </p>
+        )}
       </div>
       <button
         type="submit"
