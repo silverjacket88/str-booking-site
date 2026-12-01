@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DayRate } from "@/lib/pms/types";
+import NotifyMeForm from "@/components/NotifyMeForm";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -47,6 +48,16 @@ export default function AvailabilityCalendar({
   const loading = !error && result?.key !== requestKey;
   const days = result?.key === requestKey ? result.days : {};
 
+  const [notifyDate, setNotifyDate] = useState<string | null>(null);
+
+  const occupancy = useMemo(() => {
+    const known = Object.values(days);
+    if (known.length < 14) return null;
+    const blocked = known.filter((d) => !d.available).length;
+    return blocked / known.length;
+  }, [days]);
+  const showBookedUpBanner = occupancy !== null && occupancy >= 0.8;
+
   useEffect(() => {
     let cancelled = false;
     setError(false);
@@ -73,7 +84,11 @@ export default function AvailabilityCalendar({
 
   function handleClick(dateStr: string) {
     const day = days[dateStr];
-    if (!day || !day.available) return;
+    if (!day) return; // unknown yet (still loading, or the call failed) - ignore
+    if (!day.available) {
+      setNotifyDate(dateStr);
+      return;
+    }
 
     if (!checkIn || (checkIn && checkOut)) {
       onSelect(dateStr, "");
@@ -94,6 +109,17 @@ export default function AvailabilityCalendar({
 
   return (
     <div>
+      {showBookedUpBanner && !notifyDate && (
+        <div className="mb-4 rounded-lg border border-gold/50 bg-cream-dark p-4">
+          <p className="text-sm font-medium text-ink">
+            This home books up fast - get notified when new dates open up.
+          </p>
+          <div className="mt-2">
+            <NotifyMeForm propertyId={propertyId} />
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-8 sm:grid-cols-2">
         {months.map((monthStart, idx) => (
           <MonthGrid
@@ -112,6 +138,21 @@ export default function AvailabilityCalendar({
           Couldn&apos;t load availability right now. Please refresh, or contact us to check
           dates directly.
         </p>
+      )}
+
+      {notifyDate && (
+        <div className="mt-4 rounded-lg border border-line bg-cream-dark p-4">
+          <p className="text-sm font-medium text-ink">
+            {notifyDate} is already booked. Want us to email you if it opens up?
+          </p>
+          <div className="mt-2">
+            <NotifyMeForm
+              propertyId={propertyId}
+              date={notifyDate}
+              onDone={() => setNotifyDate(null)}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
@@ -154,26 +195,28 @@ function MonthGrid({
           const info = days[date];
           const inRange = checkIn && checkOut && date > checkIn && date < checkOut;
           const isEdge = date === checkIn || date === checkOut;
-          // Default to blocked, not open, when we don't have real data yet
-          // (still loading, or the availability call failed) - a date
-          // should never look clickable before we actually know it's free.
-          const unavailable = info ? !info.available : true;
+          const unknownYet = !info; // still loading, or the call failed
+          const knownBlocked = info ? !info.available : false;
 
           return (
             <button
               key={date}
               type="button"
-              disabled={unavailable}
+              disabled={unknownYet}
               onClick={() => onClick(date)}
-              aria-label={date}
+              aria-label={
+                knownBlocked ? `${date}, booked - click to get notified if it opens up` : date
+              }
               className={`aspect-square rounded-md text-xs transition-colors ${
-                unavailable
+                unknownYet
                   ? "cursor-not-allowed text-ink-soft/40 line-through"
-                  : isEdge
-                    ? "bg-forest text-cream"
-                    : inRange
-                      ? "bg-forest/20 text-ink"
-                      : "text-ink hover:bg-cream-dark"
+                  : knownBlocked
+                    ? "cursor-pointer text-ink-soft/40 line-through hover:bg-cream-dark hover:text-ink-soft/70"
+                    : isEdge
+                      ? "bg-forest text-cream"
+                      : inRange
+                        ? "bg-forest/20 text-ink"
+                        : "text-ink hover:bg-cream-dark"
               }`}
             >
               {Number(date.slice(-2))}
