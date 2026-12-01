@@ -36,6 +36,14 @@ function dayOfYear(d: Date) {
 
 type Photo = { src: string; alt: string; name: string };
 
+const STAMP_LINES = [
+  "Good stuff only. No spam.",
+  "No fluff. No spam. Just the good stuff.",
+  "Real deals. No noise.",
+  "Worth your inbox. Nothing else.",
+  "Just the good stuff. No exceptions.",
+];
+
 export default function SubscribePage() {
   const now = new Date();
   const today = dayOfYear(now);
@@ -83,7 +91,7 @@ function ElegantSerifCard({ photos }: { photos: Photo[] }) {
       </h1>
 
       <p className="mt-6 font-display text-xl font-semibold tracking-wide text-cream uppercase">
-        <TypedLine text="Good stuff only. No spam." />
+        <TypedLine lines={STAMP_LINES} />
       </p>
       <p className="mt-2 text-base text-cream/80">
         Deals, dates, and what&apos;s happening around the Smokies.
@@ -115,7 +123,7 @@ function WarmMinimalCard({ photos }: { photos: Photo[] }) {
       </h1>
 
       <p className="mt-5 inline-block border-b-2 border-gold pb-1 text-base font-semibold tracking-wide text-forest uppercase">
-        <TypedLine text="Good stuff only. No spam." />
+        <TypedLine lines={STAMP_LINES} />
       </p>
       <p className="mt-2 text-sm text-ink-soft">
         Deals, dates, and what&apos;s happening around the Smokies.
