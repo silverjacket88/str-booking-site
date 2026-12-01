@@ -5,10 +5,22 @@ import { Property } from "@/lib/types";
 import { BookingConfirmation, Quote } from "@/lib/pms/types";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
 
-export default function BookingPanel({ property }: { property: Property }) {
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState(2);
+export default function BookingPanel({
+  property,
+  initialCheckIn,
+  initialCheckOut,
+  initialGuests,
+}: {
+  property: Property;
+  initialCheckIn?: string;
+  initialCheckOut?: string;
+  initialGuests?: number;
+}) {
+  const [checkIn, setCheckIn] = useState(initialCheckIn ?? "");
+  const [checkOut, setCheckOut] = useState(initialCheckOut ?? "");
+  const [guests, setGuests] = useState(
+    Math.max(1, Math.min(property.maxGuests, initialGuests ?? 2))
+  );
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [submitting, setSubmitting] = useState(false);
 

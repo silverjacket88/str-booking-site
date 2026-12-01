@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
 import { properties } from "@/lib/data/properties";
 import { AmenityTag, SearchFilters } from "@/lib/types";
+import { Quote } from "@/lib/pms/types";
 
 type SortOption = "bedrooms-desc" | "bedrooms-asc" | "guests-desc";
 
@@ -23,6 +24,36 @@ export default function CabinsBrowser({
   const [activeTag, setActiveTag] = useState<AmenityTag | "">(
     (initial.tag as AmenityTag) ?? ""
   );
+
+  const [availability, setAvailability] = useState<Record<string, boolean>>({});
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const hasDates = Boolean(checkIn && checkOut);
+
+  useEffect(() => {
+    if (!hasDates) {
+      setAvailability({});
+      return;
+    }
+    let cancelled = false;
+    setCheckingAvailability(true);
+    Promise.all(
+      properties.map((p) =>
+        fetch(
+          `/api/quote?propertyId=${p.id}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${Number(guests) || 2}`
+        )
+          .then((res) => res.json())
+          .then((quote: Quote) => [p.id, quote.available] as const)
+          .catch(() => [p.id, true] as const)
+      )
+    ).then((entries) => {
+      if (cancelled) return;
+      setAvailability(Object.fromEntries(entries));
+      setCheckingAvailability(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasDates, checkIn, checkOut, guests]);
 
   function syncUrl(next: {
     bedrooms?: string;
@@ -57,8 +88,20 @@ export default function CabinsBrowser({
       return b.maxGuests - a.maxGuests;
     });
 
+    if (hasDates && !checkingAvailability) {
+      list = [...list].sort((a, b) => {
+        const aAvailable = availability[a.id] ? 0 : 1;
+        const bAvailable = availability[b.id] ? 0 : 1;
+        return aAvailable - bAvailable;
+      });
+    }
+
     return list;
-  }, [bedrooms, guests, activeTag, sort]);
+  }, [bedrooms, guests, activeTag, sort, hasDates, checkingAvailability, availability]);
+
+  const availableCount = hasDates
+    ? filtered.filter((p) => availability[p.id]).length
+    : null;
 
   return (
     <div>
@@ -149,8 +192,19 @@ export default function CabinsBrowser({
       )}
 
       <p className="mt-6 text-sm text-ink-soft">
-        {filtered.length} of {properties.length} cabins
+        {hasDates && checkingAvailability
+          ? "Checking availability for your dates…"
+          : hasDates
+            ? `${availableCount} of ${filtered.length} cabins available for your dates`
+            : `${filtered.length} of ${properties.length} cabins`}
       </p>
+
+      {hasDates && !checkingAvailability && availableCount === 0 && (
+        <p className="mt-2 text-sm text-ink-soft">
+          None of our cabins are free for those dates. Try different dates, or browse what&apos;s
+          below.
+        </p>
+      )}
 
       {filtered.length === 0 ? (
         <p className="mt-10 text-ink-soft">
@@ -159,7 +213,20 @@ export default function CabinsBrowser({
       ) : (
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
-            <PropertyCard key={p.id} property={p} />
+            <PropertyCard
+              key={p.id}
+              property={p}
+              checkIn={checkIn}
+              checkOut={checkOut}
+              guests={guests !== "0" ? guests : ""}
+              availability={
+                !hasDates || checkingAvailability
+                  ? undefined
+                  : availability[p.id]
+                    ? "available"
+                    : "unavailable"
+              }
+            />
           ))}
         </div>
       )}

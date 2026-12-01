@@ -45,8 +45,16 @@ export async function generateMetadata(props: {
   };
 }
 
-export default async function PropertyPage(props: { params: Promise<{ slug: string }> }) {
+function firstValue(v: string | string[] | undefined): string | undefined {
+  return Array.isArray(v) ? v[0] : v;
+}
+
+export default async function PropertyPage(props: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const { slug } = await props.params;
+  const searchParams = await props.searchParams;
   const property = getProperty(slug);
   if (!property) notFound();
 
@@ -218,7 +226,12 @@ export default async function PropertyPage(props: { params: Promise<{ slug: stri
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <BookingPanel property={property} />
+          <BookingPanel
+            property={property}
+            initialCheckIn={firstValue(searchParams.checkIn)}
+            initialCheckOut={firstValue(searchParams.checkOut)}
+            initialGuests={Number(firstValue(searchParams.guests)) || undefined}
+          />
         </div>
       </div>
     </div>

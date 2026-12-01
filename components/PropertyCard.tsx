@@ -2,10 +2,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { Property } from "@/lib/types";
 
-export default function PropertyCard({ property }: { property: Property }) {
+export default function PropertyCard({
+  property,
+  checkIn,
+  checkOut,
+  guests,
+  availability,
+}: {
+  property: Property;
+  checkIn?: string;
+  checkOut?: string;
+  guests?: string;
+  availability?: "available" | "unavailable";
+}) {
+  const params = new URLSearchParams();
+  if (checkIn) params.set("checkIn", checkIn);
+  if (checkOut) params.set("checkOut", checkOut);
+  if (guests) params.set("guests", guests);
+  const query = params.toString();
+
   return (
     <Link
-      href={`/cabins/${property.slug}`}
+      href={`/cabins/${property.slug}${query ? `?${query}` : ""}`}
       className="group block overflow-hidden rounded-lg border border-line bg-paper transition-colors hover:border-forest"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -19,6 +37,17 @@ export default function PropertyCard({ property }: { property: Property }) {
         <span className="absolute left-3 top-3 rounded-full bg-cream/95 px-3 py-1 text-xs font-medium text-ink shadow-sm">
           {property.favoriteLabel}
         </span>
+        {availability && (
+          <span
+            className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium shadow-sm ${
+              availability === "available"
+                ? "bg-forest text-cream"
+                : "bg-ink/80 text-cream"
+            }`}
+          >
+            {availability === "available" ? "Available your dates" : "Not available"}
+          </span>
+        )}
       </div>
 
       <div className="p-4">
