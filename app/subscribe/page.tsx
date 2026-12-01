@@ -42,6 +42,7 @@ const STAMP_LINES = [
   "Real deals. No noise.",
   "Worth your inbox. Nothing else.",
   "Just the good stuff. No exceptions.",
+  "Insider tips. Zero spam.",
 ];
 
 export default function SubscribePage() {
@@ -129,21 +130,23 @@ function WarmMinimalCard({ photos }: { photos: Photo[] }) {
         Hear about promotional rates, seasonal deals, and local events in the Smokies.
       </p>
 
-      <div className="mt-8 grid grid-cols-3 gap-2 overflow-hidden rounded-xl">
-        {photos.map((photo) => (
-          <div key={photo.alt} className="flex flex-col items-center gap-2">
-            <div className="relative aspect-square w-full">
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="(min-width: 640px) 160px, 33vw"
-                className="object-cover"
-              />
+      <div className="mt-8 rounded-2xl bg-forest-dark p-3 shadow-[0_14px_34px_-16px_rgba(38,36,31,0.4)]">
+        <div className="grid grid-cols-3 gap-2 overflow-hidden rounded-xl">
+          {photos.map((photo) => (
+            <div key={photo.alt} className="flex flex-col items-center gap-2">
+              <div className="relative aspect-square w-full">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(min-width: 640px) 160px, 33vw"
+                  className="object-cover"
+                />
+              </div>
+              <p className="text-[11px] text-cream/70">{photo.name}</p>
             </div>
-            <p className="text-[11px] text-ink-soft">{photo.name}</p>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       <div className="mt-8 flex justify-center">
