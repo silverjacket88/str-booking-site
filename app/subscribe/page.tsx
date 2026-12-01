@@ -129,11 +129,17 @@ function WarmMinimalCard({ photos }: { photos: Photo[] }) {
         Hear about promotional rates, seasonal deals, and local events in the Smokies.
       </p>
 
-      <div className="mt-8 flex justify-center gap-5">
+      <div className="mt-8 grid grid-cols-3 gap-2 overflow-hidden rounded-xl">
         {photos.map((photo) => (
-          <div key={photo.alt} className="flex w-[88px] flex-col items-center gap-2">
-            <div className="relative h-[88px] w-[88px] overflow-hidden rounded-[10px]">
-              <Image src={photo.src} alt={photo.alt} fill sizes="88px" className="object-cover" />
+          <div key={photo.alt} className="flex flex-col items-center gap-2">
+            <div className="relative aspect-square w-full">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(min-width: 640px) 160px, 33vw"
+                className="object-cover"
+              />
             </div>
             <p className="text-[11px] text-ink-soft">{photo.name}</p>
           </div>
