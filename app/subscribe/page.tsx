@@ -94,7 +94,7 @@ function ElegantSerifCard({ photos }: { photos: Photo[] }) {
         <TypedLine lines={STAMP_LINES} />
       </p>
       <p className="mt-2 text-base text-cream/80">
-        Deals, dates, and what&apos;s happening around the Smokies.
+        Hear about promotional rates, seasonal deals, and local events in the Smokies.
       </p>
 
       <div className="mt-8 flex justify-center">
@@ -126,12 +126,12 @@ function WarmMinimalCard({ photos }: { photos: Photo[] }) {
         <TypedLine lines={STAMP_LINES} />
       </p>
       <p className="mt-2 text-sm text-ink-soft">
-        Deals, dates, and what&apos;s happening around the Smokies.
+        Hear about promotional rates, seasonal deals, and local events in the Smokies.
       </p>
 
       <div className="mt-8 flex justify-center gap-5">
         {photos.map((photo) => (
-          <div key={photo.alt} className="flex flex-col items-center gap-2">
+          <div key={photo.alt} className="flex w-[88px] flex-col items-center gap-2">
             <div className="relative h-[88px] w-[88px] overflow-hidden rounded-[10px]">
               <Image src={photo.src} alt={photo.alt} fill sizes="88px" className="object-cover" />
             </div>
