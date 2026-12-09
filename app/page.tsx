@@ -37,7 +37,7 @@ export default function HomePage() {
             {market.name}, {market.state}
           </p>
           <HeroQA />
-          <div className="mt-8 hidden max-w-3xl md:block">
+          <div className="mx-auto mt-8 hidden max-w-3xl md:block">
             <SearchWidget />
           </div>
         </div>
