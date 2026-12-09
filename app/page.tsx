@@ -37,6 +37,9 @@ export default function HomePage() {
             {market.name}, {market.state}
           </p>
           <HeroQA />
+          <div className="mt-8 hidden max-w-3xl md:block">
+            <SearchWidget />
+          </div>
         </div>
 
         <div className="mx-auto max-w-7xl px-6 md:hidden">
@@ -235,11 +238,6 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Bottom booking bar */}
-      <section className="mx-auto max-w-5xl px-6 pb-20">
-        <SearchWidget />
       </section>
     </>
   );
