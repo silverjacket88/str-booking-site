@@ -8,7 +8,7 @@ import NewsletterSignup from "@/components/NewsletterSignup";
 
 export default function Footer() {
   const pathname = usePathname();
-  const hideNewsletterBox = pathname === "/subscribe";
+  const hideNewsletterBox = pathname === "/subscribe" || pathname === "/for-owners";
 
   return (
     <footer className="border-t border-line/70 bg-cream-dark">

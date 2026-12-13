@@ -8,6 +8,9 @@ import { siteConfig } from "@/lib/config";
 export default function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Owners arrive on /for-owners from a separately shared link, so the header
+  // button points at the owner form there instead of guest booking.
+  const onOwnerPage = pathname === "/for-owners";
 
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-cream/90 backdrop-blur">
@@ -40,10 +43,13 @@ export default function Header() {
 
         <div className="hidden md:block">
           <Link
-            href="/cabins"
-            className="rounded-full bg-forest px-5 py-2.5 font-brand text-xs font-bold uppercase tracking-[0.1em] text-cream shadow-[0_8px_20px_-8px_rgba(63,74,56,0.55)] transition-colors hover:bg-forest-dark"
+            href={onOwnerPage ? siteConfig.ownerFunnelUrl : "/cabins"}
+            target={onOwnerPage ? "_blank" : undefined}
+            className={`rounded-full bg-forest px-5 py-2.5 font-brand text-xs font-bold uppercase tracking-[0.1em] text-cream shadow-[0_8px_20px_-8px_rgba(63,74,56,0.55)] transition-colors hover:bg-forest-dark ${
+              onOwnerPage ? "inline-block whitespace-nowrap" : ""
+            }`}
           >
-            Book Your Escape
+            {onOwnerPage ? "Free Review" : "Book Your Escape"}
           </Link>
         </div>
 
@@ -80,11 +86,12 @@ export default function Header() {
               </Link>
             ))}
             <Link
-              href="/cabins"
+              href={onOwnerPage ? siteConfig.ownerFunnelUrl : "/cabins"}
+              target={onOwnerPage ? "_blank" : undefined}
               onClick={() => setOpen(false)}
               className="mt-2 rounded-full bg-forest px-5 py-3 text-center font-brand text-xs font-bold uppercase tracking-[0.1em] text-cream"
             >
-              Book Your Escape →
+              {onOwnerPage ? "Free Review" : "Book Your Escape"} →
             </Link>
           </nav>
         </div>
