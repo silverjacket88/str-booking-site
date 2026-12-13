@@ -1,4 +1,5 @@
 import { BlogPost } from "@/lib/types";
+import { getEasternDateString } from "@/lib/utils/weeklyRotation";
 
 export const blogPosts: BlogPost[] = [
   {
@@ -8,7 +9,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Wildflowers in spring, tubing in summer, Dollywood lit up for Christmas - here's what each season actually looks like, so you can pick the trip you actually want.",
     readTime: "5 min read",
-    publishedAt: "2026-12-17",
+    publishedAt: "2026-12-13",
     heroImage:
       "https://images.unsplash.com/photo-1516117172878-fd2c41f4a759?w=1600&q=80&auto=format&fit=crop",
     heroImageAlt: "Sunset light over layered Smoky Mountain ridgelines",
@@ -736,12 +737,19 @@ export const blogPosts: BlogPost[] = [
   },
 ];
 
+function isPublished(post: BlogPost): boolean {
+  return post.publishedAt <= getEasternDateString();
+}
+
 export function getBlogPost(slug: string): BlogPost | undefined {
-  return blogPosts.find((p) => p.slug === slug);
+  const post = blogPosts.find((p) => p.slug === slug);
+  return post && isPublished(post) ? post : undefined;
 }
 
 export function getSortedBlogPosts(): BlogPost[] {
-  return [...blogPosts].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
+  return blogPosts
+    .filter(isPublished)
+    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 }
 
 export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {

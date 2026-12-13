@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
-import { blogPosts } from "@/lib/data/blog";
+import { getSortedBlogPosts } from "@/lib/data/blog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((p) => ({
+  const blogRoutes: MetadataRoute.Sitemap = getSortedBlogPosts().map((p) => ({
     url: `${siteConfig.url}/blog/${p.slug}`,
     changeFrequency: "monthly",
     priority: 0.6,

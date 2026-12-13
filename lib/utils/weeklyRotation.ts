@@ -35,6 +35,12 @@ export function getEasternDateOnly(d: Date = new Date()): SimpleDate {
   return { year, month, day };
 }
 
+/** Today's Eastern calendar date as "YYYY-MM-DD", comparable with ISO date strings. */
+export function getEasternDateString(d: Date = new Date()): string {
+  const { year, month, day } = getEasternDateOnly(d);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
 /** Whole weeks elapsed since a fixed Monday epoch, based on Eastern calendar date. */
 export function getEasternWeekNumber(d: Date = new Date()): number {
   const { year, month, day } = getEasternDateOnly(d);
