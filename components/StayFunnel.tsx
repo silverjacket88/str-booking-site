@@ -466,7 +466,7 @@ function LeadForm({
           email: f.get("email"),
           phone: f.get("phone"),
           smsConsent: f.get("smsConsent") === "on",
-          website: f.get("website"),
+          hpCheck: f.get("hp_check"),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -522,7 +522,7 @@ function LeadForm({
           </label>
         </>
       )}
-      <input name="website" className={s.trap} tabIndex={-1} autoComplete="off" aria-hidden />
+      <input name="hp_check" className={s.trap} tabIndex={-1} autoComplete="off" aria-hidden data-1p-ignore data-lpignore="true" />
       {error && (
         <p className={s.error} role="alert">
           {error}

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { ghlAddNote, ghlAddTags, ghlRemoveTags, ghlUpsertContact } from "@/lib/ghl";
+import { ghlAddNote, ghlAddTags, ghlFindByPhone, ghlRemoveTags, ghlUpsertContact } from "@/lib/ghl";
 import { properties } from "@/lib/data/properties";
 import { stayFields, stayTags } from "@/lib/stay/config";
 import { encodeWaitlistKey, longRange, parseTrip, tripFields } from "@/lib/stay/trip";
@@ -16,7 +16,12 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  if (text(body.website)) return Response.json({ ok: true }); // hidden field only bots fill in
+  // Hidden trap box only bots fill in. Its name is one browsers never autofill
+  // (a box called "website" got autofilled and silently dropped a real request).
+  if (text(body.hpCheck)) {
+    console.warn("Stay lead: trap box was filled, request ignored");
+    return Response.json({ ok: true });
+  }
 
   const isWaitlist = body.kind === "waitlist";
   const trip = parseTrip(body.checkIn, body.checkOut, body.guests);
@@ -52,7 +57,7 @@ export async function POST(request: NextRequest) {
   const names = cabins.map((c) => c.name).join(", ");
 
   try {
-    const contactId = await ghlUpsertContact({
+    const { id: contactId, phone: savedPhone } = await ghlUpsertContact({
       firstName,
       lastName: lastName || undefined,
       email: email || undefined,
@@ -74,10 +79,23 @@ export async function POST(request: NextRequest) {
     if (isWaitlist && smsOk) await ghlAddTags(contactId, [stayTags.smsOk]);
     await ghlAddTags(contactId, [`src-${source}`, mainTag]);
 
+    // GHL keeps one contact per phone number. If this phone already sits on a
+    // different contact (say a guest who once texted us), GHL drops it from this
+    // one without an error, and the "dates opened" text would go nowhere.
+    // Flag it so Harry can merge the two in GHL.
+    let phoneNote = "";
+    if (digits && savedPhone?.replace(/\D/g, "").slice(-10) !== digits) {
+      const owner = await ghlFindByPhone(`+1${digits}`).catch(() => null);
+      if (owner && owner.id !== contactId) {
+        await ghlAddTags(contactId, [stayTags.phoneConflict]).catch(() => {});
+        phoneNote = ` Their phone (${digits}) is on another GHL contact (${owner.id}), so texts can't reach this one. Merge the two contacts.`;
+      }
+    }
+
     const consent = smsOk ? ` Agreed to texts about these dates at ${new Date().toISOString()}.` : "";
     await ghlAddNote(
       contactId,
-      `${isWaitlist ? "Joined waitlist" : "Asked for the code by email"}: ${dates}, ${trip.guests} guests, ${names}. Came from: ${source}.${consent}`
+      `${isWaitlist ? "Joined waitlist" : "Asked for the code by email"}: ${dates}, ${trip.guests} guests, ${names}. Came from: ${source}.${consent}${phoneNote}`
     ).catch((err) => console.error("Stay note failed:", err));
 
     return Response.json({ ok: true });

@@ -28,6 +28,7 @@ export const stayTags = {
   expired: "trip-expired",
   offerSaved: "trip-offer-saved",
   smsOk: "trip-sms-ok",
+  phoneConflict: "trip-phone-conflict",
 } as const;
 
 /** GHL custom field keys (what GHL generates from the field names in quotes). */

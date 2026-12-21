@@ -90,9 +90,9 @@ export async function ghlUpsertContact(params: {
   phone?: string;
   source: string;
   fields: FieldValues;
-}): Promise<string> {
+}): Promise<{ id: string; phone: string | null }> {
   const { fields, ...rest } = params;
-  const data = await ghlFetch<{ contact: { id: string } }>("/contacts/upsert", {
+  const data = await ghlFetch<{ contact: { id: string; phone?: string | null } }>("/contacts/upsert", {
     method: "POST",
     // JSON.stringify drops undefined, so a blank email or phone never
     // overwrites one the contact already has.
@@ -102,7 +102,14 @@ export async function ghlUpsertContact(params: {
       customFields: toCustomFields(fields),
     }),
   });
-  return data.contact.id;
+  return { id: data.contact.id, phone: data.contact.phone ?? null };
+}
+
+/** The contact that already holds this phone number, if any (GHL allows only one). */
+export async function ghlFindByPhone(phone: string): Promise<GhlContact | null> {
+  const q = new URLSearchParams({ locationId: locationIdOrThrow(), number: phone });
+  const data = await ghlFetch<{ contact?: GhlContact | null }>(`/contacts/search/duplicate?${q}`);
+  return data.contact ?? null;
 }
 
 export async function ghlUpdateFields(contactId: string, fields: FieldValues): Promise<void> {
