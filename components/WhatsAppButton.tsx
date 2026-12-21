@@ -1,6 +1,12 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/lib/config";
 
 export default function WhatsAppButton() {
+  const pathname = usePathname();
+  if (pathname === "/stay") return null; // would cover the funnel buttons on phones
+
   const message = encodeURIComponent(
     `Hi! I have a question about booking a cabin with ${siteConfig.name}.`
   );

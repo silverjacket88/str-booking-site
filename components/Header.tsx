@@ -12,6 +12,9 @@ export default function Header() {
   // button points at the owner form there instead of guest booking.
   const onOwnerPage = pathname === "/for-owners";
 
+  // The social-link booking funnel is a single-purpose page with its own header.
+  if (pathname === "/stay") return null;
+
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">

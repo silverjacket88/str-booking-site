@@ -74,7 +74,7 @@ function authHeader(): string {
   return `Basic ${basic}`;
 }
 
-async function ownerRezFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function ownerRezFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${OWNERREZ_BASE_URL}${path}`, {
     ...init,
     headers: {

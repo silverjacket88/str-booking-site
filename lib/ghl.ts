@@ -24,7 +24,8 @@ async function ghlFetch<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(`GHL API ${res.status}: ${body}`);
   }
 
-  return res.json() as Promise<T>;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : {}) as T;
 }
 
 /**
@@ -59,4 +60,89 @@ export async function ghlUpsertContactWithTags(params: {
     method: "POST",
     body: JSON.stringify({ tags: params.tags }),
   });
+}
+
+export interface GhlContact {
+  id: string;
+  firstName?: string | null;
+  email?: string | null;
+  tags?: string[];
+  customFields?: { id: string; value: unknown }[];
+}
+
+type FieldValues = Record<string, string>;
+
+function toCustomFields(fields: FieldValues) {
+  return Object.entries(fields).map(([key, value]) => ({ key, field_value: value }));
+}
+
+function locationIdOrThrow(): string {
+  const locationId = process.env.GHL_LOCATION_ID;
+  if (!locationId) throw new Error("GHL_LOCATION_ID is not set.");
+  return locationId;
+}
+
+/** Create or update a contact. Never sends `tags` (see the note above). */
+export async function ghlUpsertContact(params: {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  source: string;
+  fields: FieldValues;
+}): Promise<string> {
+  const { fields, ...rest } = params;
+  const data = await ghlFetch<{ contact: { id: string } }>("/contacts/upsert", {
+    method: "POST",
+    // JSON.stringify drops undefined, so a blank email or phone never
+    // overwrites one the contact already has.
+    body: JSON.stringify({
+      locationId: locationIdOrThrow(),
+      ...rest,
+      customFields: toCustomFields(fields),
+    }),
+  });
+  return data.contact.id;
+}
+
+export async function ghlUpdateFields(contactId: string, fields: FieldValues): Promise<void> {
+  await ghlFetch(`/contacts/${contactId}`, {
+    method: "PUT",
+    body: JSON.stringify({ customFields: toCustomFields(fields) }),
+  });
+}
+
+export async function ghlAddTags(contactId: string, tags: string[]): Promise<void> {
+  await ghlFetch(`/contacts/${contactId}/tags`, { method: "POST", body: JSON.stringify({ tags }) });
+}
+
+export async function ghlRemoveTags(contactId: string, tags: string[]): Promise<void> {
+  await ghlFetch(`/contacts/${contactId}/tags`, {
+    method: "DELETE",
+    body: JSON.stringify({ tags }),
+  });
+}
+
+export async function ghlAddNote(contactId: string, body: string): Promise<void> {
+  await ghlFetch(`/contacts/${contactId}/notes`, { method: "POST", body: JSON.stringify({ body }) });
+}
+
+export async function ghlFindByTag(tag: string): Promise<GhlContact[]> {
+  const pageLimit = 100;
+  const all: GhlContact[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const data = await ghlFetch<{ contacts?: GhlContact[] }>("/contacts/search", {
+      method: "POST",
+      body: JSON.stringify({
+        locationId: locationIdOrThrow(),
+        page,
+        pageLimit,
+        filters: [{ field: "tags", operator: "eq", value: tag }],
+      }),
+    });
+    const batch = data.contacts ?? [];
+    all.push(...batch);
+    if (batch.length < pageLimit) break;
+  }
+  return all;
 }

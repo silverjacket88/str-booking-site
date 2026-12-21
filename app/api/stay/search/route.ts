@@ -1,0 +1,37 @@
+import { NextRequest } from "next/server";
+import { checkCabins, codeLowersPrice, findAlternatives, Alternative } from "@/lib/stay/search";
+import { stayOffer } from "@/lib/stay/config";
+import { parseTrip } from "@/lib/stay/trip";
+
+/** Live check of all cabins. Also says whether the code can be promised for
+ *  these dates, and finds nearby open dates when nothing is free. */
+export async function GET(request: NextRequest) {
+  const q = request.nextUrl.searchParams;
+  const trip = parseTrip(q.get("checkIn"), q.get("checkOut"), q.get("guests"));
+  if (!trip) return Response.json({ error: "Please pick valid dates and guests." }, { status: 400 });
+
+  try {
+    const cabins = await checkCabins(trip);
+    const firstOpen = cabins.find((c) => c.status === "open");
+    let alternatives: Alternative[] = [];
+    let codeWorks = false;
+
+    // Both extras are allowed to fail: the guest still sees the right screen.
+    if (firstOpen) {
+      // The code's date limits are the same for every cabin, so one is enough.
+      codeWorks = await codeLowersPrice(firstOpen.id, trip).catch((err) => {
+        console.error("Stay offer pricing failed:", err);
+        return false;
+      });
+    } else {
+      alternatives = await findAlternatives(trip).catch((err) => {
+        console.error("Stay alternatives failed:", err);
+        return [];
+      });
+    }
+    return Response.json({ cabins, alternatives, offer: codeWorks ? stayOffer : null });
+  } catch (err) {
+    console.error("Stay search failed:", err);
+    return Response.json({ error: "calendar_unreachable" }, { status: 502 });
+  }
+}

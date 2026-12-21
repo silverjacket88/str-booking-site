@@ -1,0 +1,40 @@
+/**
+ * Settings for the social-media booking funnel at /stay.
+ *
+ * The code must also exist in OwnerRez (Settings -> Pricing -> Discounts).
+ * The page asks OwnerRez whether the code really lowers the price for the
+ * guest's exact cabin and dates, and only shows the offer when it does, so
+ * peak dates you exclude in OwnerRez are never promised a discount here.
+ */
+export const stayOffer = {
+  code: "SMOKIES10",
+  percentOff: 10,
+};
+
+export const MAX_GROUP = 12; // largest cabin
+export const MAX_NIGHTS = 28;
+
+/** Photos for the funnel, one per cabin. Never swap photos between cabins. */
+export const stayPhotos: Record<string, { src: string; alt: string; line: string }> = {
+  "361555": { src: "/stay/wth.jpg", alt: "Hot tub at sunrise at The WTH Cabin", line: "mountain views" },
+  "411998": { src: "/stay/river.jpg", alt: "Take Me To The River Cabin above the water", line: "on the water" },
+  "480455": { src: "/stay/sunset.jpg", alt: "The porch at sunset at Chasing Sunset Cabin", line: "sunset porch" },
+};
+
+/** GHL tags. Your workflows trigger on these, so rename them in both places. */
+export const stayTags = {
+  waitlist: "trip-waitlist",
+  opened: "trip-opened",
+  expired: "trip-expired",
+  offerSaved: "trip-offer-saved",
+  smsOk: "trip-sms-ok",
+} as const;
+
+/** GHL custom field keys (what GHL generates from the field names in quotes). */
+export const stayFields = {
+  dates: "trip_dates", // "Trip Dates"
+  guests: "trip_guests", // "Trip Guests"
+  cabins: "trip_cabins", // "Trip Cabins"
+  link: "trip_link", // "Trip Link"
+  key: "waitlist_key", // "Waitlist Key"
+} as const;

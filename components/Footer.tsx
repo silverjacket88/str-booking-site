@@ -10,6 +10,8 @@ export default function Footer() {
   const pathname = usePathname();
   const hideNewsletterBox = pathname === "/subscribe" || pathname === "/for-owners";
 
+  if (pathname === "/stay") return null; // funnel has its own small footer
+
   return (
     <footer className="border-t border-line/70 bg-cream-dark">
       <div className="mx-auto max-w-7xl px-6 py-14">

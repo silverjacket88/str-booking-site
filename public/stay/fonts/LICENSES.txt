@@ -1,0 +1,3 @@
+serif*.woff: TeX Gyre Pagella (GUST e-foundry), GUST Font License, subset to Latin.
+label-bold.woff: DejaVu Sans Bold, Bitstream Vera license, subset to Latin.
+Used only where the device has no Book Antiqua / Palatino / Verdana.
