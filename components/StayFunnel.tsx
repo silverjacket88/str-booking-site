@@ -466,7 +466,9 @@ function LeadForm({
           email: f.get("email"),
           phone: f.get("phone"),
           smsConsent: f.get("smsConsent") === "on",
-          hpCheck: f.get("hp_check"),
+          // Only this page's own code sends this. Bots posting straight to the
+          // API don't, and browser autofill can't touch it.
+          human: true,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -522,7 +524,6 @@ function LeadForm({
           </label>
         </>
       )}
-      <input name="hp_check" className={s.trap} tabIndex={-1} autoComplete="off" aria-hidden data-1p-ignore data-lpignore="true" />
       {error && (
         <p className={s.error} role="alert">
           {error}

@@ -109,7 +109,6 @@
 .form input:not([type="checkbox"]) { width: 100%; height: 50px; padding: 0 12px; background: #1d242c; color: #f3f1ec; border: 1px solid #5f6972; border-radius: 0; font-size: 17px; }
 .form label.consent { grid-template-columns: 22px 1fr; gap: 10px; font-size: 13px; line-height: 1.4; }
 .consent input { width: 20px; height: 20px; accent-color: #dcb964; }
-.form input.trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
 .error { color: #ffb4a2; font-size: 16px; }
 .panel .foot { margin-top: auto; padding-top: 30px; }
 

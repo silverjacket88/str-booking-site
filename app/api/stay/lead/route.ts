@@ -16,10 +16,11 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  // Hidden trap box only bots fill in. Its name is one browsers never autofill
-  // (a box called "website" got autofilled and silently dropped a real request).
-  if (text(body.hpCheck)) {
-    console.warn("Stay lead: trap box was filled, request ignored");
+  // Spam check. A hidden "bots only" box used to be here, but browser autofill
+  // filled it on real guests' devices and their requests were silently dropped.
+  // Now the page's own code marks each request, which autofill can't change.
+  if (body.human !== true) {
+    console.warn("Stay lead: request without the page's marker, ignored");
     return Response.json({ ok: true });
   }
 
