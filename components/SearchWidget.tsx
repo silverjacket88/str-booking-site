@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, FormEvent } from "react";
+import { MAX_GROUP } from "@/lib/stay/config";
+import { addDays } from "@/lib/stay/trip";
 
 export default function SearchWidget() {
   const router = useRouter();
@@ -30,7 +32,10 @@ export default function SearchWidget() {
         <input
           type="date"
           value={checkIn}
-          onChange={(e) => setCheckIn(e.target.value)}
+          onChange={(e) => {
+            setCheckIn(e.target.value);
+            if (checkOut && checkOut <= e.target.value) setCheckOut("");
+          }}
           className="mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none"
         />
       </label>
@@ -42,6 +47,7 @@ export default function SearchWidget() {
         <input
           type="date"
           value={checkOut}
+          min={checkIn ? addDays(checkIn, 1) : undefined}
           onChange={(e) => setCheckOut(e.target.value)}
           className="mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none"
         />
@@ -57,7 +63,7 @@ export default function SearchWidget() {
           className="mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none"
         >
           <option value="">Add guests</option>
-          {[2, 4, 6, 8, 10, 12, 16].map((n) => (
+          {[2, 4, 6, 8, 10, 12].filter((n) => n <= MAX_GROUP).map((n) => (
             <option key={n} value={n}>
               {n}+ guests
             </option>

@@ -80,7 +80,7 @@ export default async function PriceComparisonSection() {
                 </p>
 
                 <Link
-                  href={`/cabins/${cabin.slug}`}
+                  href={`/cabins/${cabin.slug}?checkIn=${checkIn}&checkOut=${checkOut}&guests=2#book`}
                   className="mt-4 block rounded-full bg-cream px-5 py-2.5 text-center text-sm font-medium text-forest-dark hover:bg-cream-dark"
                 >
                   Check these dates →

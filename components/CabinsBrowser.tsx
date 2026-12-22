@@ -3,9 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
+import WaitlistForm from "@/components/WaitlistForm";
+import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
+import type { Alternative, CabinResult } from "@/lib/stay/search";
+import { addDays, parseTrip, shortRange, todayAtCabins } from "@/lib/stay/trip";
 import { AmenityTag, SearchFilters } from "@/lib/types";
-import { Quote } from "@/lib/pms/types";
+
+/** "error" means we couldn't tell. It must never read as "booked". */
+type Check = { cabins: CabinResult[]; alternatives: Alternative[] } | "error";
+
+const pill =
+  "mt-3 rounded-full border border-forest px-4 py-2 text-sm font-medium text-forest transition-colors hover:bg-forest hover:text-cream";
 
 type SortOption = "bedrooms-desc" | "bedrooms-asc" | "guests-desc";
 
@@ -25,35 +34,36 @@ export default function CabinsBrowser({
     (initial.tag as AmenityTag) ?? ""
   );
 
-  const [availability, setAvailability] = useState<Record<string, boolean>>({});
-  const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const [today] = useState(todayAtCabins);
   const hasDates = Boolean(checkIn && checkOut);
+  const trip = hasDates ? parseTrip(checkIn, checkOut, Number(guests) || 2) : null;
+  const query = trip
+    ? `checkIn=${trip.checkIn}&checkOut=${trip.checkOut}&guests=${trip.guests}&offer=no`
+    : "";
+
+  const [attempt, setAttempt] = useState(0); // bumped to check the same dates again
+  const requestKey = query && `${query}#${attempt}`;
+  const [checked, setChecked] = useState<{ key: string; result: Check } | null>(null);
+  const result = requestKey && checked?.key === requestKey ? checked.result : null;
+  const live = result && result !== "error" ? result : null;
+  const statusOf = (id: string) => live?.cabins.find((c) => c.id === id);
 
   useEffect(() => {
-    if (!hasDates) {
-      setAvailability({});
-      return;
-    }
+    if (!requestKey) return;
     let cancelled = false;
-    setCheckingAvailability(true);
-    Promise.all(
-      properties.map((p) =>
-        fetch(
-          `/api/quote?propertyId=${p.id}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${Number(guests) || 2}`
-        )
-          .then((res) => res.json())
-          .then((quote: Quote) => [p.id, quote.available] as const)
-          .catch(() => [p.id, true] as const)
-      )
-    ).then((entries) => {
-      if (cancelled) return;
-      setAvailability(Object.fromEntries(entries));
-      setCheckingAvailability(false);
-    });
+    fetch(`/api/stay/search?${query}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .catch(() => "error" as const)
+      .then((next: Check) => {
+        if (!cancelled) setChecked({ key: requestKey, result: next });
+      });
     return () => {
       cancelled = true;
     };
-  }, [hasDates, checkIn, checkOut, guests]);
+  }, [requestKey, query]);
 
   function syncUrl(next: {
     bedrooms?: string;
@@ -88,20 +98,31 @@ export default function CabinsBrowser({
       return b.maxGuests - a.maxGuests;
     });
 
-    if (hasDates && !checkingAvailability) {
-      list = [...list].sort((a, b) => {
-        const aAvailable = availability[a.id] ? 0 : 1;
-        const bAvailable = availability[b.id] ? 0 : 1;
-        return aAvailable - bAvailable;
-      });
+    if (live) {
+      const rank = { open: 0, rule: 1, booked: 2, too_small: 3 };
+      const rankOf = (id: string) => rank[live.cabins.find((c) => c.id === id)?.status ?? "booked"];
+      list = [...list].sort((a, b) => rankOf(a.id) - rankOf(b.id));
     }
 
     return list;
-  }, [bedrooms, guests, activeTag, sort, hasDates, checkingAvailability, availability]);
+  }, [bedrooms, guests, activeTag, sort, live]);
 
-  const availableCount = hasDates
-    ? filtered.filter((p) => availability[p.id]).length
-    : null;
+  const byStatus = (status: CabinResult["status"]) =>
+    filtered.filter((p) => statusOf(p.id)?.status === status);
+  const open = byStatus("open");
+  const rule = byStatus("rule");
+  const booked = byStatus("booked");
+  const openOutsideFilters =
+    live && !open.length
+      ? properties.filter((p) => statusOf(p.id)?.status === "open")
+      : [];
+  const cabinWord = filtered.length === 1 ? "cabin" : "cabins";
+
+  function pickDates(nextIn: string, nextOut: string) {
+    setCheckIn(nextIn);
+    setCheckOut(nextOut);
+    syncUrl({ checkIn: nextIn, checkOut: nextOut });
+  }
 
   return (
     <div>
@@ -141,9 +162,10 @@ export default function CabinsBrowser({
         <input
           type="date"
           value={checkIn}
+          min={today}
           onChange={(e) => {
-            setCheckIn(e.target.value);
-            syncUrl({ checkIn: e.target.value });
+            const next = e.target.value;
+            pickDates(next, checkOut && checkOut <= next ? "" : checkOut);
           }}
           className="rounded-full border border-line bg-paper px-4 py-2 text-sm text-ink focus:border-forest focus:outline-none"
           aria-label="Check-in"
@@ -151,10 +173,8 @@ export default function CabinsBrowser({
         <input
           type="date"
           value={checkOut}
-          onChange={(e) => {
-            setCheckOut(e.target.value);
-            syncUrl({ checkOut: e.target.value });
-          }}
+          min={checkIn ? addDays(checkIn, 1) : today}
+          onChange={(e) => pickDates(checkIn, e.target.value)}
           className="rounded-full border border-line bg-paper px-4 py-2 text-sm text-ink focus:border-forest focus:outline-none"
           aria-label="Check-out"
         />
@@ -191,43 +211,134 @@ export default function CabinsBrowser({
         </div>
       )}
 
-      <p className="mt-6 text-sm text-ink-soft">
-        {hasDates && checkingAvailability
-          ? "Checking availability for your dates…"
-          : hasDates
-            ? `${availableCount} of ${filtered.length} cabins available for your dates`
-            : `${filtered.length} of ${properties.length} cabins`}
-      </p>
-
-      {hasDates && !checkingAvailability && availableCount === 0 && (
-        <p className="mt-2 text-sm text-ink-soft">
-          None of our cabins are free for those dates. Try different dates, or browse what&apos;s
-          below.
-        </p>
-      )}
+      <div aria-live="polite" className="mt-6 text-sm text-ink-soft">
+        {!hasDates ? (
+          <p>
+            {filtered.length} of {properties.length} cabins
+          </p>
+        ) : !trip ? (
+          <p>Those dates won&apos;t work. Pick an upcoming check-in and a later check-out.</p>
+        ) : !result ? (
+          <p>Checking your dates…</p>
+        ) : result === "error" ? (
+          <div>
+            <p>
+              We couldn&apos;t reach the live calendar. Your dates may still be open. Try again, or
+              call{" "}
+              <a href={`tel:+${siteConfig.whatsappNumber}`} className="underline hover:text-forest">
+                {siteConfig.supportPhoneDisplay}
+              </a>{" "}
+              and we&apos;ll check for you.
+            </p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className={pill}>
+              Try again
+            </button>
+          </div>
+        ) : open.length > 0 ? (
+          <p>
+            {open.length} of {filtered.length} {cabinWord} open{" "}
+            {shortRange(trip.checkIn, trip.checkOut)}
+          </p>
+        ) : openOutsideFilters.length > 0 ? (
+          <div>
+            <p>
+              Nothing matching your filters is open {shortRange(trip.checkIn, trip.checkOut)}, but{" "}
+              {openOutsideFilters.map((p) => p.name).join(" and ")}{" "}
+              {openOutsideFilters.length > 1 ? "are" : "is"}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setBedrooms("0");
+                setActiveTag("");
+                syncUrl({ bedrooms: "0", tag: "" });
+              }}
+              className={pill}
+            >
+              Show {openOutsideFilters.length > 1 ? "them" : "it"}
+            </button>
+          </div>
+        ) : filtered.length > 0 ? (
+          <div className="max-w-xl rounded-lg border border-line bg-paper p-6">
+            <p className="font-display text-2xl text-ink">
+              {shortRange(trip.checkIn, trip.checkOut)}{" "}
+              {rule.length ? "needs a small change" : "is booked"}
+            </p>
+            {rule.length > 0 && (
+              <p className="mt-2">
+                {[...new Set(rule.map((p) => statusOf(p.id)?.reason))].join(" ")} Pick different
+                dates above and we&apos;ll check again.
+              </p>
+            )}
+            {live && live.alternatives.length > 0 && (
+              <>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-wide">
+                  Nearby dates, open now
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {live.alternatives.map((a) => (
+                    <button
+                      key={a.checkIn}
+                      type="button"
+                      onClick={() => pickDates(a.checkIn, a.checkOut)}
+                      className={pill}
+                    >
+                      {shortRange(a.checkIn, a.checkOut)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {rule.length === 0 && booked.length > 0 && (
+              <div className="mt-6 border-t border-line pt-4">
+                <p className="font-medium text-ink">
+                  Set on these dates? We&apos;ll tell you if{" "}
+                  {booked.length > 1 ? "a cabin opens" : `${booked[0].name} opens`}.
+                </p>
+                <WaitlistForm
+                  key={requestKey}
+                  trip={trip}
+                  propertyIds={booked.map((p) => p.id)}
+                />
+              </div>
+            )}
+          </div>
+        ) : null}
+      </div>
 
       {filtered.length === 0 ? (
         <p className="mt-10 text-ink-soft">
           No cabins match those filters yet. Try widening your search.
         </p>
       ) : (
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p) => (
-            <PropertyCard
-              key={p.id}
-              property={p}
-              checkIn={checkIn}
-              checkOut={checkOut}
-              guests={guests !== "0" ? guests : ""}
-              availability={
-                !hasDates || checkingAvailability
-                  ? undefined
-                  : availability[p.id]
-                    ? "available"
-                    : "unavailable"
-              }
-            />
-          ))}
+        <div className="mt-6 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((p) => {
+            const here = statusOf(p.id);
+            const status = here && here.status !== "too_small" ? here.status : undefined;
+            return (
+              <div key={p.id}>
+                <PropertyCard
+                  property={p}
+                  checkIn={trip?.checkIn}
+                  checkOut={trip?.checkOut}
+                  guests={guests !== "0" ? guests : ""}
+                  availability={status}
+                />
+                {status === "rule" && open.length > 0 && (
+                  <p className="mt-2 text-sm text-ink-soft">{here?.reason}</p>
+                )}
+                {/* When everything is booked, the one form above covers them all. */}
+                {trip && status === "booked" && (open.length > 0 || rule.length > 0) && (
+                  <details key={requestKey} className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium text-forest">
+                      Tell me if it opens
+                    </summary>
+                    <WaitlistForm trip={trip} propertyIds={[p.id]} />
+                  </details>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

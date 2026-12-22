@@ -13,7 +13,7 @@ export default function PropertyCard({
   checkIn?: string;
   checkOut?: string;
   guests?: string;
-  availability?: "available" | "unavailable";
+  availability?: "open" | "rule" | "booked";
 }) {
   const params = new URLSearchParams();
   if (checkIn) params.set("checkIn", checkIn);
@@ -23,7 +23,7 @@ export default function PropertyCard({
 
   return (
     <Link
-      href={`/cabins/${property.slug}${query ? `?${query}` : ""}`}
+      href={`/cabins/${property.slug}${query ? `?${query}` : ""}${availability ? "#book" : ""}`}
       className="group block overflow-hidden rounded-lg border border-line bg-paper transition-colors hover:border-forest"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -40,12 +40,16 @@ export default function PropertyCard({
         {availability && (
           <span
             className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium shadow-sm ${
-              availability === "available"
+              availability === "open"
                 ? "bg-forest text-cream"
                 : "bg-ink/80 text-cream"
             }`}
           >
-            {availability === "available" ? "Available your dates" : "Not available"}
+            {availability === "open"
+              ? "Open for your dates"
+              : availability === "rule"
+                ? "Open with a change"
+                : "Booked"}
           </span>
         )}
       </div>

@@ -6,7 +6,8 @@ import { parseTrip } from "@/lib/stay/trip";
 /** Live check of all cabins. Also says whether the code can be promised for
  *  these dates, and finds nearby open dates when nothing is free.
  *  With propertyId (a cabin's own page), nearby dates are for that cabin only,
- *  whenever it is booked, and no code is offered. */
+ *  whenever it is booked, and no code is offered. offer=no skips the code
+ *  check (and its two extra pricing calls) for pages that never show it. */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const trip = parseTrip(q.get("checkIn"), q.get("checkOut"), q.get("guests"));
@@ -32,13 +33,13 @@ export async function GET(request: NextRequest) {
     let codeWorks = false;
 
     // Both extras are allowed to fail: the guest still sees the right screen.
-    if (firstOpen) {
+    if (firstOpen && q.get("offer") !== "no") {
       // The code's date limits are the same for every cabin, so one is enough.
       codeWorks = await codeLowersPrice(firstOpen.id, trip).catch((err) => {
         console.error("Stay offer pricing failed:", err);
         return false;
       });
-    } else {
+    } else if (!firstOpen) {
       alternatives = await findAlternatives(trip).catch((err) => {
         console.error("Stay alternatives failed:", err);
         return [];
