@@ -86,7 +86,7 @@ export default function BookedOptions({
 
       {alternatives.length > 0 && (
         <div>
-          <p className={heading}>Nearby dates at this cabin</p>
+          <p className={heading}>Alternate dates for this cabin</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {alternatives.map((a) => (
               <button

@@ -279,7 +279,7 @@ export default function CabinsBrowser({
             {live && live.alternatives.length > 0 && (
               <>
                 <p className="mt-4 text-xs font-semibold uppercase tracking-wide">
-                  Nearby dates, open now
+                  Alternate dates
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {live.alternatives.map((a) => (

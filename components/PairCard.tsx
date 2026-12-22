@@ -172,7 +172,7 @@ export default function PairCard({
             {alternatives.length > 0 && (
               <>
                 <p className="mt-4 text-xs font-semibold uppercase tracking-wide">
-                  Nearby dates, both cabins open
+                  Alternate dates for both cabins
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {alternatives.map((a) => (
