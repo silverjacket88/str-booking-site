@@ -59,7 +59,7 @@ export default function WaitlistForm({ trip, propertyIds }: { trip: Trip; proper
       >
         <p className="font-display text-3xl font-bold italic">You&apos;re on the list!</p>
         <p className="mt-2 text-base">
-          We&apos;ve got your info. When{" "}
+          We&apos;ve got your info. The day{" "}
           <span className="whitespace-nowrap">{shortRange(trip.checkIn, trip.checkOut)}</span> opens
           {needsPair(trip.guests) ? " at both cabins" : ""}, we&apos;ll send your booking link. Move
           fast, the first to book gets it!
