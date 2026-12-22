@@ -10,7 +10,7 @@ const description =
 
 // This is the link that gets posted on social, so it carries its own preview.
 export const metadata: Metadata = {
-  title,
+  title: "Smoky's Finest Three", // browser tab; the social preview keeps `title`
   description,
   alternates: { canonical: "/stay" },
   openGraph: {
