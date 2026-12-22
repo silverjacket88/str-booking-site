@@ -42,7 +42,9 @@ export default function PropertyCard({
             className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium shadow-sm ${
               availability === "open"
                 ? "bg-forest text-cream"
-                : "bg-ink/80 text-cream"
+                : availability === "booked"
+                  ? "bg-booked text-white"
+                  : "bg-ink/80 text-cream"
             }`}
           >
             {availability === "open"

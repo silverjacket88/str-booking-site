@@ -12,6 +12,15 @@ export const stayOffer = {
 };
 
 export const MAX_GROUP = 12; // largest cabin
+/** Bigger groups take these two together: The WTH Cabin (12) and Chasing Sunset
+ *  (8) are across the street from each other. First one is filled first. */
+export const PAIR_IDS = ["361555", "480455"];
+export const MAX_PARTY = 20;
+/** Guest dropdowns on the homepage and the cabins list. */
+export const guestChoices = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20].map((n) => ({
+  n,
+  label: n > MAX_GROUP ? `${n} guests` : `${n}+ guests`,
+}));
 export const MAX_NIGHTS = 28;
 
 /** Photos for the funnel, one per cabin. Never swap photos between cabins. */

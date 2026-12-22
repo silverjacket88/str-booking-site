@@ -11,6 +11,7 @@
   --forest-light: #6b7a5e;
   --gold: #b8912f;
   --line: #e3d9c2;
+  --booked: #a32a2a;
 }
 
 @theme inline {
@@ -24,6 +25,7 @@
   --color-forest-light: var(--forest-light);
   --color-gold: var(--gold);
   --color-line: var(--line);
+  --color-booked: var(--booked);
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
   --font-brand: var(--font-montserrat);

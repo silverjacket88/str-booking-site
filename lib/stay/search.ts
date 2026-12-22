@@ -1,7 +1,7 @@
 import { properties } from "@/lib/data/properties";
 import { OWNERREZ_PROPERTY_KEYS, OWNERREZ_WIDGET_ID, ownerRezFetch } from "@/lib/pms/ownerrez";
-import { stayOffer } from "@/lib/stay/config";
-import { Trip, addDays, nightsBetween, todayAtCabins } from "@/lib/stay/trip";
+import { PAIR_IDS, stayOffer } from "@/lib/stay/config";
+import { Trip, addDays, needsPair, nightsBetween, todayAtCabins } from "@/lib/stay/trip";
 
 /**
  * open      - bookable right now for these exact dates
@@ -41,11 +41,13 @@ async function freeCabins(checkIn: string, checkOut: string): Promise<Map<string
 }
 
 /** Live status of every cabin. Throws if OwnerRez can't be reached: a failed
- *  check must never look like "sold out". */
+ *  check must never look like "sold out". For a group that needs the pair, each
+ *  of those two cabins gets its own status and the group needs both open. */
 export async function checkCabins(trip: Trip): Promise<CabinResult[]> {
   const free = await freeCabins(trip.checkIn, trip.checkOut);
   return properties.map((p): CabinResult => {
-    if (trip.guests > p.maxGuests) return { id: p.id, status: "too_small" };
+    const fits = needsPair(trip.guests) ? PAIR_IDS.includes(p.id) : trip.guests <= p.maxGuests;
+    if (!fits) return { id: p.id, status: "too_small" };
     const violations = free.get(p.id);
     if (!violations) return { id: p.id, status: "booked" };
     if (violations.length) return { id: p.id, status: "rule", reason: violations.join(" ") };
@@ -77,6 +79,12 @@ export function stayFits(nights: Map<string, CalendarNight>, checkIn: string, co
   return true;
 }
 
+/** True when this group can book now: any open cabin, or both of the pair. */
+export function canBook(trip: Trip, cabins: CabinResult[]): boolean {
+  const open = cabins.filter((c) => c.status === "open").length;
+  return needsPair(trip.guests) ? open === PAIR_IDS.length : open > 0;
+}
+
 /** Same number of nights, as close as possible to what they asked for.
  *  With onlyId, looks at that one cabin (a guest on its own page). */
 export async function findAlternatives(
@@ -88,7 +96,10 @@ export async function findAlternatives(
   const earliest = addDays(trip.checkIn, -windowDays);
   const from = earliest > today ? earliest : addDays(today, 1);
   const to = addDays(trip.checkOut, windowDays);
-  const fits = properties.filter((p) => p.maxGuests >= trip.guests && (!onlyId || p.id === onlyId));
+  const pair = needsPair(trip.guests);
+  const fits = properties.filter((p) =>
+    pair ? PAIR_IDS.includes(p.id) : p.maxGuests >= trip.guests && (!onlyId || p.id === onlyId)
+  );
 
   const calendars = await Promise.all(
     fits.map(async (p) => {
@@ -104,7 +115,8 @@ export async function findAlternatives(
     for (const shift of [off, -off]) {
       const checkIn = addDays(trip.checkIn, shift);
       if (checkIn < from || found.length >= max) continue;
-      if (calendars.some((nights) => stayFits(nights, checkIn, count))) found.push(checkIn);
+      const works = (nights: Map<string, CalendarNight>) => stayFits(nights, checkIn, count);
+      if (pair ? calendars.every(works) : calendars.some(works)) found.push(checkIn);
     }
   }
 
@@ -122,7 +134,7 @@ export async function findAlternatives(
       };
     })
   );
-  return checked.filter((a) => a.cabins.length).sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  return checked.filter((a) => a.cabins.length >= (pair ? PAIR_IDS.length : 1)).sort((a, b) => a.checkIn.localeCompare(b.checkIn));
 }
 
 export function checkoutUrl(propertyId: string, trip: Trip, code?: string): string {

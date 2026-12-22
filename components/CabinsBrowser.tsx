@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import PairCard from "@/components/PairCard";
 import PropertyCard from "@/components/PropertyCard";
 import WaitlistForm from "@/components/WaitlistForm";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
+import { MAX_PARTY, guestChoices } from "@/lib/stay/config";
 import type { Alternative, CabinResult } from "@/lib/stay/search";
-import { addDays, parseTrip, shortRange, todayAtCabins } from "@/lib/stay/trip";
+import { addDays, needsPair, parseTrip, shortRange, todayAtCabins } from "@/lib/stay/trip";
 import { AmenityTag, SearchFilters } from "@/lib/types";
 
 /** "error" means we couldn't tell. It must never read as "booked". */
@@ -35,8 +37,10 @@ export default function CabinsBrowser({
   );
 
   const [today] = useState(todayAtCabins);
+  // Too many for one cabin: show the two across the street from each other.
+  const pair = needsPair(Number(guests)) && Number(guests) <= MAX_PARTY;
   const hasDates = Boolean(checkIn && checkOut);
-  const trip = hasDates ? parseTrip(checkIn, checkOut, Number(guests) || 2) : null;
+  const trip = hasDates ? parseTrip(checkIn, checkOut, Number(guests) || 2, MAX_PARTY) : null;
   const query = trip
     ? `checkIn=${trip.checkIn}&checkOut=${trip.checkOut}&guests=${trip.guests}&offer=no`
     : "";
@@ -152,9 +156,9 @@ export default function CabinsBrowser({
           className="rounded-full border border-line bg-paper px-4 py-2 text-sm text-ink focus:border-forest focus:outline-none"
         >
           <option value="0">Guests: Any</option>
-          {[2, 4, 6, 8, 10, 12].map((n) => (
+          {guestChoices.map(({ n, label }) => (
             <option key={n} value={n}>
-              {n}+ guests
+              {label}
             </option>
           ))}
         </select>
@@ -193,7 +197,7 @@ export default function CabinsBrowser({
         </select>
       </div>
 
-      {activeTag && (
+      {activeTag && !pair && (
         <div className="mt-4 flex items-center gap-2">
           <span className="rounded-full bg-forest px-3 py-1 text-xs font-medium text-cream">
             Filtered by tag: {activeTag.replace("-", " ")}
@@ -213,9 +217,11 @@ export default function CabinsBrowser({
 
       <div aria-live="polite" className="mt-6 text-sm text-ink-soft">
         {!hasDates ? (
-          <p>
-            {filtered.length} of {properties.length} cabins
-          </p>
+          !pair && (
+            <p>
+              {filtered.length} of {properties.length} cabins
+            </p>
+          )
         ) : !trip ? (
           <p>Those dates won&apos;t work. Pick an upcoming check-in and a later check-out.</p>
         ) : !result ? (
@@ -234,7 +240,7 @@ export default function CabinsBrowser({
               Try again
             </button>
           </div>
-        ) : open.length > 0 ? (
+        ) : pair ? null : open.length > 0 ? (
           <p>
             {open.length} of {filtered.length} {cabinWord} open{" "}
             {shortRange(trip.checkIn, trip.checkOut)}
@@ -306,7 +312,16 @@ export default function CabinsBrowser({
         ) : null}
       </div>
 
-      {filtered.length === 0 ? (
+      {pair ? (
+        <PairCard
+          key={requestKey}
+          guests={Number(guests)}
+          trip={trip}
+          cabins={live?.cabins ?? null}
+          alternatives={live?.alternatives ?? []}
+          onPickDates={pickDates}
+        />
+      ) : filtered.length === 0 ? (
         <p className="mt-10 text-ink-soft">
           No cabins match those filters yet. Try widening your search.
         </p>

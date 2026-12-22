@@ -3,7 +3,7 @@ import { ghlAddTags, ghlFindByTag, ghlRemoveTags, ghlUpdateFields } from "@/lib/
 import { properties } from "@/lib/data/properties";
 import { stayTags } from "@/lib/stay/config";
 import { CabinResult, checkCabins } from "@/lib/stay/search";
-import { decodeWaitlistKey, todayAtCabins, tripFields } from "@/lib/stay/trip";
+import { decodeWaitlistKey, needsPair, todayAtCabins, tripFields } from "@/lib/stay/trip";
 
 export const maxDuration = 60;
 
@@ -42,7 +42,8 @@ export async function GET(request: NextRequest) {
         const results = cache.get(cacheKey) ?? (await checkCabins(trip));
         cache.set(cacheKey, results);
         const open = results.filter((r) => r.status === "open" && trip.propertyIds.includes(r.id));
-        if (!open.length) {
+        // A big group needs both cabins, so one opening isn't news yet.
+        if (!open.length || (needsPair(trip.guests) && open.length < trip.propertyIds.length)) {
           summary.waiting++;
           continue;
         }

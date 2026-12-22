@@ -1,6 +1,6 @@
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
-import { MAX_GROUP, MAX_NIGHTS, stayFields } from "@/lib/stay/config";
+import { MAX_GROUP, MAX_NIGHTS, PAIR_IDS, stayFields } from "@/lib/stay/config";
 
 // Dates are plain yyyy-mm-dd strings everywhere; math is done in UTC so a
 // guest's own time zone can never shift a night.
@@ -37,13 +37,30 @@ export function todayAtCabins(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
 }
 
-/** Returns a valid trip, or null if anything about it can't be a real stay. */
-export function parseTrip(checkIn: unknown, checkOut: unknown, guests: unknown): Trip | null {
+/** Too big for any one cabin, so it needs both cabins in PAIR_IDS. */
+export function needsPair(guests: number): boolean {
+  return guests > MAX_GROUP;
+}
+
+/** How many of the group go in each cabin of the pair, in PAIR_IDS order. */
+export function splitPair(guests: number): number[] {
+  const first = Math.min(guests, properties.find((p) => p.id === PAIR_IDS[0])!.maxGuests);
+  return [first, guests - first];
+}
+
+/** Returns a valid trip, or null if anything about it can't be a real stay.
+ *  Pass MAX_PARTY as maxGuests only where the two-cabin pair is handled. */
+export function parseTrip(
+  checkIn: unknown,
+  checkOut: unknown,
+  guests: unknown,
+  maxGuests = MAX_GROUP
+): Trip | null {
   if (!isDate(checkIn) || !isDate(checkOut)) return null;
   const nights = nightsBetween(checkIn, checkOut);
   const count = Number(guests);
   if (nights < 1 || nights > MAX_NIGHTS || checkIn < todayAtCabins()) return null;
-  if (!Number.isInteger(count) || count < 1 || count > MAX_GROUP) return null;
+  if (!Number.isInteger(count) || count < 1 || count > maxGuests) return null;
   return { checkIn, checkOut, guests: count };
 }
 
@@ -92,10 +109,12 @@ export function tripPhoto(cabinIds: string[]): string {
 
 /** The trip details GHL emails merge in. */
 export function tripFields(trip: Trip, cabinNames: string, src: string, cabinIds: string[]): Record<string, string> {
-  const link = new URL("/stay", siteConfig.url);
+  // /stay handles one cabin at a time, so big groups go to the pair on /cabins.
+  const pair = needsPair(trip.guests);
+  const link = new URL(pair ? "/cabins" : "/stay", siteConfig.url);
   link.search = new URLSearchParams({
-    in: trip.checkIn,
-    out: trip.checkOut,
+    [pair ? "checkIn" : "in"]: trip.checkIn,
+    [pair ? "checkOut" : "out"]: trip.checkOut,
     guests: String(trip.guests),
     src,
   }).toString();
