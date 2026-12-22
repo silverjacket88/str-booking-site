@@ -1,14 +1,21 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { smsConsentText } from "@/lib/stay/config";
-import type { Trip } from "@/lib/stay/trip";
+import { Trip, needsPair, shortRange } from "@/lib/stay/trip";
 
 /** The main site's look for the same waitlist /stay uses, so the daily check
  *  and the GHL emails cover these guests too. */
 export default function WaitlistForm({ trip, propertyIds }: { trip: Trip; propertyIds: string[] }) {
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+
+  // The form is taller than the message that replaces it, so make sure the guest
+  // actually sees it. Without this some submit twice.
+  const done = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state === "sent") done.current?.scrollIntoView({ block: "center" });
+  }, [state]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,10 +52,19 @@ export default function WaitlistForm({ trip, propertyIds }: { trip: Trip; proper
 
   if (state === "sent") {
     return (
-      <p role="status" className="mt-3 rounded-lg bg-forest/10 p-4 text-sm text-forest-dark">
-        You&apos;re on the list. If your dates open, the booking link comes straight to you. We
-        don&apos;t hold dates, so the first to book gets them.
-      </p>
+      <div
+        ref={done}
+        role="status"
+        className="mt-3 rounded-lg bg-linear-135 from-open to-lake px-5 py-6 text-center text-white"
+      >
+        <p className="font-display text-3xl font-bold italic">You&apos;re on the list!</p>
+        <p className="mt-2 text-base">
+          We&apos;ve got your info. When{" "}
+          <span className="whitespace-nowrap">{shortRange(trip.checkIn, trip.checkOut)}</span> opens
+          {needsPair(trip.guests) ? " at both cabins" : ""}, we&apos;ll send your booking link. Move
+          fast, the first to book gets it!
+        </p>
+      </div>
     );
   }
 

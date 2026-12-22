@@ -13,6 +13,7 @@
   --line: #e3d9c2;
   --booked: #a32a2a;
   --open: #0f6b70;
+  --lake: #1f5f80;
 }
 
 @theme inline {
@@ -28,6 +29,7 @@
   --color-line: var(--line);
   --color-booked: var(--booked);
   --color-open: var(--open);
+  --color-lake: var(--lake);
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
   --font-brand: var(--font-montserrat);

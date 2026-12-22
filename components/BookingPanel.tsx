@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Property } from "@/lib/types";
 import { BookingConfirmation, Quote } from "@/lib/pms/types";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
@@ -84,6 +84,27 @@ export default function BookingPanel({
     };
   }, [hasDates, requestKey, checkIn, checkOut, guests, property.id, switched]);
 
+  // The answer lands under the calendar, often out of sight, so slide to it once
+  // per set of dates. Changing guests doesn't move the page.
+  const answer = useRef<HTMLDivElement>(null);
+  const shownFor = useRef("");
+  useEffect(() => {
+    const el = answer.current;
+    const dates = `${checkIn}-${checkOut}`;
+    if (!result || !el || shownFor.current === dates) return;
+    shownFor.current = dates;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = calm ? "auto" : "smooth";
+    const box = el.closest("#book");
+    if (box && box.scrollHeight > box.clientHeight + 1 && getComputedStyle(box).overflowY === "auto") {
+      // Computers: the booking box scrolls inside itself.
+      const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      box.scrollTo({ top: box.scrollTop + top, behavior });
+    } else if (el.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      el.scrollIntoView({ block: "start", behavior });
+    }
+  }, [result, checkIn, checkOut]);
+
   function pickDates(nextIn: string, nextOut: string) {
     setCheckIn(nextIn);
     setCheckOut(nextOut);
@@ -161,7 +182,11 @@ export default function BookingPanel({
         />
       </div>
 
-      <div className="mt-6 border-t border-line pt-6" aria-live="polite">
+      <div
+        ref={answer}
+        className="mt-6 scroll-mt-24 border-t border-line pt-6"
+        aria-live="polite"
+      >
         {!hasDates ? (
           <p className="text-sm text-ink-soft">Select dates to see pricing.</p>
         ) : !result ? (
