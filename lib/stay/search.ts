@@ -77,14 +77,18 @@ export function stayFits(nights: Map<string, CalendarNight>, checkIn: string, co
   return true;
 }
 
-/** Same number of nights, as close as possible to what they asked for. */
-export async function findAlternatives(trip: Trip, windowDays = 14, max = 2): Promise<Alternative[]> {
+/** Same number of nights, as close as possible to what they asked for.
+ *  With onlyId, looks at that one cabin (a guest on its own page). */
+export async function findAlternatives(
+  trip: Trip,
+  { windowDays = 14, max = 2, onlyId }: { windowDays?: number; max?: number; onlyId?: string } = {}
+): Promise<Alternative[]> {
   const count = nightsBetween(trip.checkIn, trip.checkOut);
   const today = todayAtCabins();
   const earliest = addDays(trip.checkIn, -windowDays);
   const from = earliest > today ? earliest : addDays(today, 1);
   const to = addDays(trip.checkOut, windowDays);
-  const fits = properties.filter((p) => p.maxGuests >= trip.guests);
+  const fits = properties.filter((p) => p.maxGuests >= trip.guests && (!onlyId || p.id === onlyId));
 
   const calendars = await Promise.all(
     fits.map(async (p) => {
@@ -109,7 +113,13 @@ export async function findAlternatives(trip: Trip, windowDays = 14, max = 2): Pr
     found.map(async (checkIn): Promise<Alternative> => {
       const checkOut = addDays(checkIn, count);
       const results = await checkCabins({ ...trip, checkIn, checkOut });
-      return { checkIn, checkOut, cabins: results.filter((r) => r.status === "open").map((r) => r.id) };
+      return {
+        checkIn,
+        checkOut,
+        cabins: results
+          .filter((r) => r.status === "open" && (!onlyId || r.id === onlyId))
+          .map((r) => r.id),
+      };
     })
   );
   return checked.filter((a) => a.cabins.length).sort((a, b) => a.checkIn.localeCompare(b.checkIn));

@@ -1,28 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { DayRate } from "@/lib/pms/types";
-import NotifyMeForm from "@/components/NotifyMeForm";
+import { MAX_NIGHTS } from "@/lib/stay/config";
+import { nightsBetween, todayAtCabins } from "@/lib/stay/trip";
 
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
+const MONTHS_AHEAD = 18;
+const pad = (n: number) => String(n).padStart(2, "0");
+const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-function toISO(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
-}
-
-function startOfMonth(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
-}
-
+/**
+ * One month (two on tablets), with arrows. Booked nights are crossed out but can
+ * still be tapped: the booking panel then offers the other cabins, nearby
+ * dates or the waitlist, instead of the guest hitting a wall here.
+ */
 export default function AvailabilityCalendar({
   propertyId,
   checkIn,
@@ -34,192 +25,181 @@ export default function AvailabilityCalendar({
   checkOut: string;
   onSelect: (checkIn: string, checkOut: string) => void;
 }) {
-  const today = useMemo(() => {
-    const t = new Date();
-    return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
-  }, []);
-  const rangeEnd = useMemo(() => addDays(today, 90), [today]);
-  const requestKey = `${propertyId}-${toISO(today)}-${toISO(rangeEnd)}`;
+  const [today] = useState(todayAtCabins);
+  const [thisYear, thisMonth] = today.split("-").map(Number);
+  const [offset, setOffset] = useState(() => {
+    if (!checkIn) return 0;
+    const [y, m] = checkIn.split("-").map(Number);
+    return Math.min(MONTHS_AHEAD, Math.max(0, (y - thisYear) * 12 + (m - thisMonth)));
+  });
+  // Nights already loaded, by window, so going back a month is instant.
+  const [loaded, setLoaded] = useState<Record<number, Record<string, DayRate>>>({});
+  const [failed, setFailed] = useState<number | null>(null);
 
-  const [result, setResult] = useState<{ key: string; days: Record<string, DayRate> } | null>(
-    null
-  );
-  const [error, setError] = useState(false);
-  const loading = !error && result?.key !== requestKey;
-  const days = result?.key === requestKey ? result.days : {};
-
-  const [notifyDate, setNotifyDate] = useState<string | null>(null);
-
-  const occupancy = useMemo(() => {
-    const known = Object.values(days);
-    if (known.length < 14) return null;
-    const blocked = known.filter((d) => !d.available).length;
-    return blocked / known.length;
-  }, [days]);
-  const showBookedUpBanner = occupancy !== null && occupancy >= 0.8;
+  const months = [0, 1].map((i) => new Date(Date.UTC(thisYear, thisMonth - 1 + offset + i, 1)));
+  const from = offset === 0 ? today : iso(months[0]);
+  const to = iso(new Date(Date.UTC(thisYear, thisMonth - 1 + offset + 2, 1)));
+  const days = loaded[offset];
 
   useEffect(() => {
+    if (days) return;
     let cancelled = false;
-    setError(false);
-    fetch(
-      `/api/availability?propertyId=${propertyId}&start=${toISO(today)}&end=${toISO(rangeEnd)}`
-    )
+    fetch(`/api/availability?propertyId=${propertyId}&start=${from}&end=${to}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load availability");
         return res.json();
       })
       .then((data: { days: DayRate[] }) => {
         if (cancelled) return;
-        const map: Record<string, DayRate> = {};
-        data.days.forEach((d) => (map[d.date] = d));
-        setResult({ key: requestKey, days: map });
+        setFailed(null);
+        setLoaded((all) => ({
+          ...all,
+          [offset]: Object.fromEntries(data.days.map((d) => [d.date, d])),
+        }));
       })
       .catch(() => {
-        if (!cancelled) setError(true);
+        if (!cancelled) setFailed(offset);
       });
     return () => {
       cancelled = true;
     };
-  }, [propertyId, today, rangeEnd, requestKey]);
+  }, [days, propertyId, from, to, offset]);
 
-  function handleClick(dateStr: string) {
-    const day = days[dateStr];
-    if (!day) return; // unknown yet (still loading, or the call failed) - ignore
-    if (!day.available) {
-      setNotifyDate(dateStr);
-      return;
+  function tap(date: string) {
+    const pickingOut = checkIn && !checkOut;
+    if (pickingOut && date > checkIn && nightsBetween(checkIn, date) <= MAX_NIGHTS) {
+      onSelect(checkIn, date);
+    } else {
+      onSelect(date, "");
     }
-
-    if (!checkIn || (checkIn && checkOut)) {
-      onSelect(dateStr, "");
-      return;
-    }
-    if (dateStr <= checkIn) {
-      onSelect(dateStr, "");
-      return;
-    }
-    onSelect(checkIn, dateStr);
   }
 
-  const firstMonth = startOfMonth(today);
-  const secondMonth = new Date(
-    Date.UTC(firstMonth.getUTCFullYear(), firstMonth.getUTCMonth() + 1, 1)
-  );
-  const months = [firstMonth, secondMonth];
+  const arrow =
+    "flex h-9 w-9 items-center justify-center rounded-full border border-line text-lg text-ink transition-colors hover:border-forest disabled:cursor-not-allowed disabled:opacity-30";
 
   return (
     <div>
-      {showBookedUpBanner && !notifyDate && (
-        <div className="mb-4 rounded-lg border border-gold/50 bg-cream-dark p-4">
-          <p className="text-sm font-medium text-ink">
-            This home books up fast - get notified when new dates open up.
-          </p>
-          <div className="mt-2">
-            <NotifyMeForm propertyId={propertyId} />
-          </div>
-        </div>
-      )}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          aria-label="Earlier months"
+          className={arrow}
+          disabled={offset === 0}
+          onClick={() => setOffset(offset - 1)}
+        >
+          &lsaquo;
+        </button>
+        <p className="text-sm font-medium text-ink" aria-live="polite">
+          {!checkIn ? "Tap your check-in" : !checkOut ? "Now tap your check-out" : "Your dates"}
+        </p>
+        <button
+          type="button"
+          aria-label="Later months"
+          className={arrow}
+          disabled={offset >= MONTHS_AHEAD}
+          onClick={() => setOffset(offset + 1)}
+        >
+          &rsaquo;
+        </button>
+      </div>
 
-      <div className="grid gap-8 sm:grid-cols-2">
-        {months.map((monthStart, idx) => (
+      <div className="mt-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-1">
+        {months.map((month, i) => (
           <MonthGrid
-            key={idx}
-            monthStart={monthStart}
-            days={days}
+            key={iso(month)}
+            className={i ? "hidden sm:block lg:hidden" : ""}
+            month={month}
+            days={days ?? {}}
+            today={today}
             checkIn={checkIn}
             checkOut={checkOut}
-            onClick={handleClick}
+            onTap={tap}
           />
         ))}
       </div>
-      {loading && <p className="mt-3 text-xs text-ink-soft">Loading availability…</p>}
-      {error && (
-        <p className="mt-3 text-xs text-red-700">
-          Couldn&apos;t load availability right now. Please refresh, or contact us to check
-          dates directly.
-        </p>
-      )}
 
-      {notifyDate && (
-        <div className="mt-4 rounded-lg border border-line bg-cream-dark p-4">
-          <p className="text-sm font-medium text-ink">
-            {notifyDate} is already booked. Want us to email you if it opens up?
-          </p>
-          <div className="mt-2">
-            <NotifyMeForm
-              propertyId={propertyId}
-              date={notifyDate}
-              onDone={() => setNotifyDate(null)}
-            />
-          </div>
-        </div>
+      {failed === offset && !days ? (
+        <p className="mt-3 text-xs text-red-700">
+          We couldn&apos;t load booked nights just now. Pick your dates and we&apos;ll check them
+          live.
+        </p>
+      ) : (
+        <p className="mt-3 text-xs text-ink-soft">
+          {days
+            ? "Crossed-out nights are booked. Pick them anyway and we'll show you what's open."
+            : "Loading booked nights…"}
+        </p>
       )}
     </div>
   );
 }
 
 function MonthGrid({
-  monthStart,
+  className,
+  month,
   days,
+  today,
   checkIn,
   checkOut,
-  onClick,
+  onTap,
 }: {
-  monthStart: Date;
+  className: string;
+  month: Date;
   days: Record<string, DayRate>;
+  today: string;
   checkIn: string;
   checkOut: string;
-  onClick: (date: string) => void;
+  onTap: (date: string) => void;
 }) {
-  const year = monthStart.getUTCFullYear();
-  const month = monthStart.getUTCMonth();
-  const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
-  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-
-  const cells: (string | null)[] = Array(firstWeekday).fill(null);
-  for (let d = 1; d <= daysInMonth; d++) {
-    cells.push(toISO(new Date(Date.UTC(year, month, d))));
-  }
+  const year = month.getUTCFullYear();
+  const m = month.getUTCMonth();
+  const count = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
 
   return (
-    <div>
+    <div className={className}>
       <p className="font-display text-lg text-ink">
-        {MONTH_NAMES[month]} {year}
+        {month.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
       </p>
       <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-ink-soft">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
           <div key={i}>{d}</div>
         ))}
-        {cells.map((date, i) => {
-          if (!date) return <div key={i} />;
-          const info = days[date];
-          const inRange = checkIn && checkOut && date > checkIn && date < checkOut;
-          const isEdge = date === checkIn || date === checkOut;
-          const unknownYet = !info; // still loading, or the call failed
-          const knownBlocked = info ? !info.available : false;
-
+        {Array.from({ length: count }, (_, i) => {
+          const date = `${year}-${pad(m + 1)}-${pad(i + 1)}`;
+          const past = date < today;
+          const booked = days[date]?.available === false;
+          const edge = date === checkIn || date === checkOut;
+          const inside = Boolean(checkOut) && date > checkIn && date < checkOut;
+          const label = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            timeZone: "UTC",
+          });
           return (
             <button
               key={date}
               type="button"
-              disabled={unknownYet}
-              onClick={() => onClick(date)}
-              aria-label={
-                knownBlocked ? `${date}, booked - click to get notified if it opens up` : date
-              }
+              disabled={past}
+              onClick={() => onTap(date)}
+              aria-pressed={edge}
+              aria-label={booked ? `${label}, booked` : label}
+              style={i === 0 ? { gridColumnStart: month.getUTCDay() + 1 } : undefined}
               className={`aspect-square rounded-md text-xs transition-colors ${
-                unknownYet
-                  ? "cursor-not-allowed text-ink-soft/40 line-through"
-                  : knownBlocked
-                    ? "cursor-pointer text-ink-soft/40 line-through hover:bg-cream-dark hover:text-ink-soft/70"
-                    : isEdge
-                      ? "bg-forest text-cream"
-                      : inRange
-                        ? "bg-forest/20 text-ink"
+                booked && !past ? "line-through" : ""
+              } ${
+                edge
+                  ? "bg-forest text-cream"
+                  : inside
+                    ? "bg-forest/20 text-ink"
+                    : past
+                      ? "cursor-not-allowed text-ink-soft/30"
+                      : booked
+                        ? "text-ink-soft/50 hover:bg-cream-dark"
                         : "text-ink hover:bg-cream-dark"
               }`}
             >
-              {Number(date.slice(-2))}
+              {i + 1}
             </button>
           );
         })}

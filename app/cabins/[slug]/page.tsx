@@ -8,6 +8,7 @@ import PropertyGallery from "@/components/PropertyGallery";
 import AmenitiesList from "@/components/AmenitiesList";
 import BookingPanel from "@/components/BookingPanel";
 import StructuredData from "@/components/StructuredData";
+import { parseTrip } from "@/lib/stay/trip";
 import { propertyJsonLd, breadcrumbJsonLd } from "@/lib/seo/structuredData";
 import { siteConfig } from "@/lib/config";
 import { market } from "@/lib/data/market";
@@ -59,6 +60,12 @@ export default async function PropertyPage(props: {
   if (!property) notFound();
 
   const allAmenities = [...property.amenities, ...standardAmenities];
+  const guests = Number(firstValue(searchParams.guests)) || 2;
+  const trip = parseTrip(
+    firstValue(searchParams.checkIn),
+    firstValue(searchParams.checkOut),
+    Math.min(property.maxGuests, Math.max(1, guests))
+  );
   const relatedPosts = getRelatedPostsForProperty(property.slug);
 
   return (
@@ -225,12 +232,16 @@ export default async function PropertyPage(props: {
           )}
         </div>
 
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div
+          id="book"
+          className="scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
+        >
           <BookingPanel
+            key={`${property.id}-${trip?.checkIn}-${trip?.checkOut}-${guests}`}
             property={property}
-            initialCheckIn={firstValue(searchParams.checkIn)}
-            initialCheckOut={firstValue(searchParams.checkOut)}
-            initialGuests={Number(firstValue(searchParams.guests)) || undefined}
+            initialCheckIn={trip?.checkIn}
+            initialCheckOut={trip?.checkOut}
+            initialGuests={guests}
           />
         </div>
       </div>

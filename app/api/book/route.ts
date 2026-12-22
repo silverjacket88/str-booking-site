@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
 import { pms } from "@/lib/pms";
+import { checkCabins } from "@/lib/stay/search";
+import { parseTrip } from "@/lib/stay/trip";
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -25,7 +27,14 @@ export async function POST(request: NextRequest) {
   const guestCount = Number(guests);
   const safeGuests = Number.isFinite(guestCount) && guestCount > 0 ? Math.floor(guestCount) : 2;
 
+  const trip = parseTrip(checkIn, checkOut, safeGuests);
+  if (!trip) return Response.json({ error: "Please pick valid dates and guests." }, { status: 400 });
+
   try {
+    // Last live check, so nobody is sent to checkout for nights that just went.
+    const cabin = (await checkCabins(trip)).find((c) => c.id === propertyId);
+    if (cabin?.status !== "open") return Response.json({ error: "taken" }, { status: 409 });
+
     const confirmation = await pms.createBooking({
       propertyId,
       checkIn,

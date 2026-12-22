@@ -6,7 +6,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import StayCalendar from "@/components/StayCalendar";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
-import { MAX_GROUP, stayOffer, stayPhotos } from "@/lib/stay/config";
+import { MAX_GROUP, smsConsentText, stayOffer, stayPhotos } from "@/lib/stay/config";
 import type { Alternative, CabinResult } from "@/lib/stay/search";
 import { Trip, nightsBetween, plural, shortRange } from "@/lib/stay/trip";
 import s from "@/components/StayFunnel.module.css";
@@ -516,11 +516,7 @@ function LeadForm({
           </label>
           <label className={s.consent}>
             <input name="smsConsent" type="checkbox" />
-            <span>
-              Text me if these dates open. I agree to receive text messages from Alderford Homes
-              Hospitality about this request. Message frequency varies. Message and data rates may
-              apply. Reply HELP for help, STOP to opt out. Not required to book.
-            </span>
+            <span>{smsConsentText}</span>
           </label>
         </>
       )}

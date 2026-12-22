@@ -21,6 +21,10 @@ export const stayPhotos: Record<string, { src: string; alt: string; line: string
   "480455": { src: "/stay/sunset.jpg", alt: "The porch at sunset at Chasing Sunset Cabin", line: "Sunset Porch" },
 };
 
+/** The wording a guest agrees to before we may text them. Used on every waitlist form. */
+export const smsConsentText =
+  "Text me if these dates open. I agree to receive text messages from Alderford Homes Hospitality about this request. Message frequency varies. Message and data rates may apply. Reply HELP for help, STOP to opt out. Not required to book.";
+
 /** GHL tags. Your workflows trigger on these, so rename them in both places. */
 export const stayTags = {
   waitlist: "trip-waitlist",

@@ -4,14 +4,29 @@ import { stayOffer } from "@/lib/stay/config";
 import { parseTrip } from "@/lib/stay/trip";
 
 /** Live check of all cabins. Also says whether the code can be promised for
- *  these dates, and finds nearby open dates when nothing is free. */
+ *  these dates, and finds nearby open dates when nothing is free.
+ *  With propertyId (a cabin's own page), nearby dates are for that cabin only,
+ *  whenever it is booked, and no code is offered. */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const trip = parseTrip(q.get("checkIn"), q.get("checkOut"), q.get("guests"));
   if (!trip) return Response.json({ error: "Please pick valid dates and guests." }, { status: 400 });
 
+  const focusId = q.get("propertyId");
   try {
     const cabins = await checkCabins(trip);
+    if (focusId) {
+      const focus = cabins.find((c) => c.id === focusId);
+      if (!focus) return Response.json({ error: "Unknown cabin." }, { status: 400 });
+      const nearby =
+        focus.status === "booked"
+          ? await findAlternatives(trip, { onlyId: focusId }).catch((err) => {
+              console.error("Stay alternatives failed:", err);
+              return [];
+            })
+          : [];
+      return Response.json({ cabins, alternatives: nearby, offer: null });
+    }
     const firstOpen = cabins.find((c) => c.status === "open");
     let alternatives: Alternative[] = [];
     let codeWorks = false;

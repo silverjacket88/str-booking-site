@@ -4,6 +4,36 @@ import { useEffect, useState } from "react";
 import { Property } from "@/lib/types";
 import { BookingConfirmation, Quote } from "@/lib/pms/types";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
+import BookedOptions from "@/components/BookedOptions";
+import { siteConfig } from "@/lib/config";
+import type { Alternative, CabinResult } from "@/lib/stay/search";
+import type { Trip } from "@/lib/stay/trip";
+
+/** quote: this cabin is open. options: it isn't, here's what is.
+ *  error: we couldn't tell, which must never read as "booked". */
+type Result =
+  | { kind: "quote"; quote: Quote }
+  | { kind: "options"; cabins: CabinResult[]; alternatives: Alternative[] }
+  | { kind: "error" };
+
+async function checkStay(propertyId: string, trip: Trip): Promise<Result> {
+  const query = `propertyId=${propertyId}&checkIn=${trip.checkIn}&checkOut=${trip.checkOut}&guests=${trip.guests}`;
+  try {
+    const priced = await fetch(`/api/quote?${query}`);
+    const quote: Quote | null = priced.ok ? await priced.json() : null;
+    if (quote?.available) return { kind: "quote", quote };
+
+    // No price can mean booked, a stay rule, or a hiccup. Ask which.
+    const res = await fetch(`/api/stay/search?${query}`);
+    if (!res.ok) return { kind: "error" };
+    const data: { cabins: CabinResult[]; alternatives: Alternative[] } = await res.json();
+    const here = data.cabins.find((c) => c.id === propertyId);
+    if (!here || here.status === "open") return { kind: "error" };
+    return { kind: "options", ...data };
+  } catch {
+    return { kind: "error" };
+  }
+}
 
 export default function BookingPanel({
   property,
@@ -23,28 +53,37 @@ export default function BookingPanel({
   );
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped to check the same dates again
+  const [calendarKey, setCalendarKey] = useState(0); // bumped to jump to the picked month
 
   const hasDates = Boolean(checkIn && checkOut);
-  const requestKey = hasDates ? `${checkIn}-${checkOut}-${guests}` : "";
+  const requestKey = hasDates ? `${checkIn}-${checkOut}-${guests}-${attempt}` : "";
 
-  const [result, setResult] = useState<{ key: string; quote: Quote } | null>(null);
-  const quote = hasDates && result?.key === requestKey ? result.quote : null;
-  const quoteLoading = hasDates && result?.key !== requestKey;
+  const [checked, setChecked] = useState<{ key: string; result: Result } | null>(null);
+  const result = hasDates && checked?.key === requestKey ? checked.result : null;
+  const quote = result?.kind === "quote" ? result.quote : null;
 
   useEffect(() => {
     if (!hasDates) return;
     let cancelled = false;
-    fetch(
-      `/api/quote?propertyId=${property.id}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`
-    )
-      .then((res) => res.json())
-      .then((data: Quote) => {
-        if (!cancelled) setResult({ key: requestKey, quote: data });
-      });
+    checkStay(property.id, { checkIn, checkOut, guests }).then((next) => {
+      if (!cancelled) setChecked({ key: requestKey, result: next });
+    });
     return () => {
       cancelled = true;
     };
   }, [hasDates, requestKey, checkIn, checkOut, guests, property.id]);
+
+  function pickDates(nextIn: string, nextOut: string) {
+    setCheckIn(nextIn);
+    setCheckOut(nextOut);
+    setConfirmation(null);
+  }
+
+  function changeGuests(next: number) {
+    setGuests(next);
+    setConfirmation(null);
+  }
 
   async function handleReserve() {
     setSubmitting(true);
@@ -54,8 +93,11 @@ export default function BookingPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ propertyId: property.id, checkIn, checkOut, guests }),
       });
-      const data: BookingConfirmation = await res.json();
-      setConfirmation(data);
+      if (res.ok) setConfirmation(await res.json());
+      else if (res.status === 409) setAttempt((n) => n + 1); // just taken: show what's open
+      else setChecked({ key: requestKey, result: { kind: "error" } });
+    } catch {
+      setChecked({ key: requestKey, result: { kind: "error" } });
     } finally {
       setSubmitting(false);
     }
@@ -75,7 +117,7 @@ export default function BookingPanel({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => setGuests((g) => Math.max(1, g - 1))}
+            onClick={() => changeGuests(Math.max(1, guests - 1))}
             className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-ink"
             aria-label="Decrease guests"
           >
@@ -84,7 +126,7 @@ export default function BookingPanel({
           <span className="w-4 text-center text-sm text-ink">{guests}</span>
           <button
             type="button"
-            onClick={() => setGuests((g) => Math.min(property.maxGuests, g + 1))}
+            onClick={() => changeGuests(Math.min(property.maxGuests, guests + 1))}
             className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-ink"
             aria-label="Increase guests"
           >
@@ -95,23 +137,49 @@ export default function BookingPanel({
 
       <div className="mt-6 border-t border-line pt-6">
         <AvailabilityCalendar
+          key={calendarKey}
           propertyId={property.id}
           checkIn={checkIn}
           checkOut={checkOut}
-          onSelect={(ci, co) => {
-            setCheckIn(ci);
-            setCheckOut(co);
-          }}
+          onSelect={pickDates}
         />
       </div>
 
-      <div className="mt-6 border-t border-line pt-6">
-        {!checkIn || !checkOut ? (
+      <div className="mt-6 border-t border-line pt-6" aria-live="polite">
+        {!hasDates ? (
           <p className="text-sm text-ink-soft">Select dates to see pricing.</p>
-        ) : quoteLoading ? (
-          <p className="text-sm text-ink-soft">Calculating price…</p>
-        ) : quote && !quote.available ? (
-          <p className="text-sm text-red-700">{quote.unavailableReason}</p>
+        ) : !result ? (
+          <p className="text-sm text-ink-soft">Checking your dates…</p>
+        ) : result.kind === "error" ? (
+          <div className="text-sm text-ink-soft">
+            <p>
+              We couldn&apos;t reach the live calendar. Your dates may still be open. Try again, or
+              call{" "}
+              <a href={`tel:+${siteConfig.whatsappNumber}`} className="underline hover:text-forest">
+                {siteConfig.supportPhoneDisplay}
+              </a>{" "}
+              and we&apos;ll check for you.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAttempt((n) => n + 1)}
+              className="mt-3 rounded-full border border-forest px-4 py-2 font-medium text-forest hover:bg-forest hover:text-cream"
+            >
+              Try again
+            </button>
+          </div>
+        ) : result.kind === "options" ? (
+          <BookedOptions
+            key={requestKey}
+            property={property}
+            trip={{ checkIn, checkOut, guests }}
+            cabins={result.cabins}
+            alternatives={result.alternatives}
+            onPickDates={(a, b) => {
+              pickDates(a, b);
+              setCalendarKey((n) => n + 1);
+            }}
+          />
         ) : quote ? (
           <div>
             <div className="space-y-2 text-sm text-ink-soft">
@@ -152,7 +220,7 @@ export default function BookingPanel({
             in touch shortly to finalize payment.
           </p>
         </div>
-      ) : (
+      ) : result?.kind === "options" ? null : (
         <button
           type="button"
           disabled={!quote?.available || submitting}
