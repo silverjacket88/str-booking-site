@@ -174,3 +174,15 @@ export async function codeLowersPrice(propertyId: string, trip: Trip): Promise<b
   ]);
   return discounted < plain - 0.5;
 }
+
+/** The code to pass to checkout, or undefined when the guest does better without
+ *  it. SMOKIES10 replaces every automatic discount, so on a last-minute stay
+ *  sending it could raise the price. If pricing can't be read, keep the code:
+ *  the guest may have been promised it. */
+export async function codeToSend(propertyId: string, trip: Trip): Promise<string | undefined> {
+  const helps = await codeLowersPrice(propertyId, trip).catch((err) => {
+    console.error("Checkout code pricing failed:", err);
+    return true;
+  });
+  return helps ? stayOffer.code : undefined;
+}

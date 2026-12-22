@@ -66,6 +66,7 @@ export default async function PropertyPage(props: {
     firstValue(searchParams.checkOut),
     Math.min(property.maxGuests, Math.max(1, guests))
   );
+  const switched = firstValue(searchParams.offer) === "1";
   const relatedPosts = getRelatedPostsForProperty(property.slug);
 
   return (
@@ -237,11 +238,12 @@ export default async function PropertyPage(props: {
           className="scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
         >
           <BookingPanel
-            key={`${property.id}-${trip?.checkIn}-${trip?.checkOut}-${guests}`}
+            key={`${property.id}-${trip?.checkIn}-${trip?.checkOut}-${guests}-${switched}`}
             property={property}
             initialCheckIn={trip?.checkIn}
             initialCheckOut={trip?.checkOut}
             initialGuests={guests}
+            switched={switched}
           />
         </div>
       </div>

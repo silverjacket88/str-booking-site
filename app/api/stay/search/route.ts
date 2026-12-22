@@ -6,7 +6,8 @@ import { needsPair, parseTrip } from "@/lib/stay/trip";
 /** Live check of all cabins. Also says whether the code can be promised for
  *  these dates, and finds nearby open dates when nothing is free.
  *  With propertyId (a cabin's own page), nearby dates are for that cabin only,
- *  whenever it is booked, and no code is offered. offer=no skips the code
+ *  whenever it is booked, and the code is offered only for switching to another
+ *  open cabin. offer=no skips the code
  *  check (and its two extra pricing calls) for pages that never show it. */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
@@ -19,14 +20,23 @@ export async function GET(request: NextRequest) {
     if (focusId) {
       const focus = cabins.find((c) => c.id === focusId);
       if (!focus) return Response.json({ error: "Unknown cabin." }, { status: 400 });
-      const nearby =
-        focus.status === "booked"
-          ? await findAlternatives(trip, { onlyId: focusId }).catch((err) => {
+      const isBooked = focus.status === "booked";
+      const other = isBooked && !needsPair(trip.guests) && cabins.find((c) => c.status === "open");
+      const [nearby, switchOffer] = await Promise.all([
+        isBooked
+          ? findAlternatives(trip, { onlyId: focusId }).catch((err) => {
               console.error("Stay alternatives failed:", err);
               return [];
             })
-          : [];
-      return Response.json({ cabins, alternatives: nearby, offer: null });
+          : [],
+        other
+          ? codeLowersPrice(other.id, trip).catch((err) => {
+              console.error("Stay offer pricing failed:", err);
+              return false;
+            })
+          : false,
+      ]);
+      return Response.json({ cabins, alternatives: nearby, offer: switchOffer ? stayOffer : null });
     }
     const firstOpen = canBook(trip, cabins) && cabins.find((c) => c.status === "open");
     let alternatives: Alternative[] = [];

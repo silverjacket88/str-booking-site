@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { pms } from "@/lib/pms";
-import { checkCabins } from "@/lib/stay/search";
+import { stayOffer } from "@/lib/stay/config";
+import { checkCabins, codeToSend } from "@/lib/stay/search";
 import { parseTrip } from "@/lib/stay/trip";
 
 export async function POST(request: NextRequest) {
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const { propertyId, checkIn, checkOut, guests } = body as Record<string, unknown>;
+  const { propertyId, checkIn, checkOut, guests, offer } = body as Record<string, unknown>;
 
   if (
     typeof propertyId !== "string" ||
@@ -40,6 +41,7 @@ export async function POST(request: NextRequest) {
       checkIn,
       checkOut,
       guests: safeGuests,
+      discountCode: offer === stayOffer.code ? await codeToSend(propertyId, trip) : undefined,
     });
     return Response.json(confirmation);
   } catch (err) {

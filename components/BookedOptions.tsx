@@ -16,18 +16,20 @@ export default function BookedOptions({
   trip,
   cabins,
   alternatives,
+  offer,
   onPickDates,
 }: {
   property: Property;
   trip: Trip;
   cabins: CabinResult[];
   alternatives: Alternative[];
+  offer: { code: string; percentOff: number } | null;
   onPickDates: (checkIn: string, checkOut: string) => void;
 }) {
   const here = cabins.find((c) => c.id === property.id);
   const others = properties.filter((p) => cabins.some((c) => c.id === p.id && c.status === "open"));
   const range = shortRange(trip.checkIn, trip.checkOut);
-  const query = `checkIn=${trip.checkIn}&checkOut=${trip.checkOut}&guests=${trip.guests}`;
+  const query = `checkIn=${trip.checkIn}&checkOut=${trip.checkOut}&guests=${trip.guests}${offer ? "&offer=1" : ""}`;
   const heading = "text-xs font-semibold uppercase tracking-wide text-ink-soft";
 
   return (
@@ -50,6 +52,14 @@ export default function BookedOptions({
       {others.length > 0 && (
         <div>
           <p className={heading}>Open for your dates</p>
+          {offer && (
+            <p className="mt-2 rounded-lg bg-open px-4 py-3 text-sm text-white">
+              <strong className="block text-base">
+                Book one of these instead and take {offer.percentOff}% off*
+              </strong>
+              Code {offer.code} is filled in for you.
+            </p>
+          )}
           <ul className="mt-2 space-y-3">
             {others.map((p) => (
               <li key={p.id}>
@@ -81,6 +91,12 @@ export default function BookedOptions({
               </li>
             ))}
           </ul>
+          {offer && (
+            <p className="mt-2 text-xs text-ink-soft">
+              *Valid on select dates only. Not valid on holidays or in high season. Your dates
+              qualify. Replaces any other discount.
+            </p>
+          )}
         </div>
       )}
 

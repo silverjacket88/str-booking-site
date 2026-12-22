@@ -13,20 +13,27 @@ import type { Trip } from "@/lib/stay/trip";
  *  error: we couldn't tell, which must never read as "booked". */
 type Result =
   | { kind: "quote"; quote: Quote }
-  | { kind: "options"; cabins: CabinResult[]; alternatives: Alternative[] }
+  | {
+      kind: "options";
+      cabins: CabinResult[];
+      alternatives: Alternative[];
+      offer: { code: string; percentOff: number } | null;
+    }
   | { kind: "error" };
 
-async function checkStay(propertyId: string, trip: Trip): Promise<Result> {
+const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+async function checkStay(propertyId: string, trip: Trip, switched: boolean): Promise<Result> {
   const query = `propertyId=${propertyId}&checkIn=${trip.checkIn}&checkOut=${trip.checkOut}&guests=${trip.guests}`;
   try {
-    const priced = await fetch(`/api/quote?${query}`);
+    const priced = await fetch(`/api/quote?${query}${switched ? "&offer=1" : ""}`);
     const quote: Quote | null = priced.ok ? await priced.json() : null;
     if (quote?.available) return { kind: "quote", quote };
 
     // No price can mean booked, a stay rule, or a hiccup. Ask which.
     const res = await fetch(`/api/stay/search?${query}`);
     if (!res.ok) return { kind: "error" };
-    const data: { cabins: CabinResult[]; alternatives: Alternative[] } = await res.json();
+    const data: Omit<Extract<Result, { kind: "options" }>, "kind"> = await res.json();
     const here = data.cabins.find((c) => c.id === propertyId);
     if (!here || here.status === "open") return { kind: "error" };
     return { kind: "options", ...data };
@@ -40,11 +47,14 @@ export default function BookingPanel({
   initialCheckIn,
   initialCheckOut,
   initialGuests,
+  switched = false,
 }: {
   property: Property;
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: number;
+  /** Their first-choice cabin was booked, so the code applies here if it helps. */
+  switched?: boolean;
 }) {
   const [checkIn, setCheckIn] = useState(initialCheckIn ?? "");
   const [checkOut, setCheckOut] = useState(initialCheckOut ?? "");
@@ -66,13 +76,13 @@ export default function BookingPanel({
   useEffect(() => {
     if (!hasDates) return;
     let cancelled = false;
-    checkStay(property.id, { checkIn, checkOut, guests }).then((next) => {
+    checkStay(property.id, { checkIn, checkOut, guests }, switched).then((next) => {
       if (!cancelled) setChecked({ key: requestKey, result: next });
     });
     return () => {
       cancelled = true;
     };
-  }, [hasDates, requestKey, checkIn, checkOut, guests, property.id]);
+  }, [hasDates, requestKey, checkIn, checkOut, guests, property.id, switched]);
 
   function pickDates(nextIn: string, nextOut: string) {
     setCheckIn(nextIn);
@@ -91,7 +101,13 @@ export default function BookingPanel({
       const res = await fetch("/api/book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ propertyId: property.id, checkIn, checkOut, guests }),
+        body: JSON.stringify({
+          propertyId: property.id,
+          checkIn,
+          checkOut,
+          guests,
+          offer: quote?.offer?.code,
+        }),
       });
       if (res.ok) setConfirmation(await res.json());
       else if (res.status === 409) setAttempt((n) => n + 1); // just taken: show what's open
@@ -175,6 +191,7 @@ export default function BookingPanel({
             trip={{ checkIn, checkOut, guests }}
             cabins={result.cabins}
             alternatives={result.alternatives}
+            offer={result.offer}
             onPickDates={(a, b) => {
               pickDates(a, b);
               setCalendarKey((n) => n + 1);
@@ -186,14 +203,24 @@ export default function BookingPanel({
               {quote.lineItems.map((item) => (
                 <div key={item.label} className="flex justify-between">
                   <span>{item.label}</span>
-                  <span>${item.amount.toLocaleString()}</span>
+                  <span>{money(item.amount)}</span>
                 </div>
               ))}
             </div>
             <div className="mt-3 flex justify-between border-t border-line pt-3 font-medium text-ink">
               <span>Total</span>
-              <span>${quote.total.toLocaleString()}</span>
+              <span>{money(quote.total)}</span>
             </div>
+            {quote.offer && (
+              <p className="mt-3 rounded-lg bg-open px-4 py-3 text-sm text-white">
+                <strong>{quote.offer.percentOff}% off* is included.</strong> {quote.offer.code} goes
+                with you to checkout.
+                <span className="mt-1 block text-xs text-white/85">
+                  *Valid on select dates only. Not valid on holidays or in high season. Your dates
+                  qualify. Replaces any other discount.
+                </span>
+              </p>
+            )}
           </div>
         ) : null}
       </div>

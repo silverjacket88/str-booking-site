@@ -242,6 +242,7 @@ export const ownerRezPmsAdapter: PmsAdapter = {
           departure: request.checkOut,
           adults: request.guests,
           generate_charges: true,
+          discount_code: request.discountCode,
           test: true,
         }),
       });
@@ -308,6 +309,7 @@ export const ownerRezPmsAdapter: PmsAdapter = {
     widgetUrl.searchParams.set("or_arrival", request.checkIn);
     widgetUrl.searchParams.set("or_departure", request.checkOut);
     widgetUrl.searchParams.set("or_adults", String(request.guests));
+    if (request.discountCode) widgetUrl.searchParams.set("or_code", request.discountCode);
 
     return {
       bookingId: widgetUrl.toString(),

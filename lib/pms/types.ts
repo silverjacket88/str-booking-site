@@ -20,6 +20,7 @@ export interface QuoteRequest {
   checkIn: string; // ISO yyyy-mm-dd
   checkOut: string; // ISO yyyy-mm-dd
   guests: number;
+  discountCode?: string;
 }
 
 export interface QuoteLineItem {
@@ -38,6 +39,8 @@ export interface Quote {
   currency: "USD";
   available: boolean;
   unavailableReason?: string;
+  /** Set when a promo code was applied and really lowers the price. */
+  offer?: { code: string; percentOff: number };
 }
 
 // Guest contact fields are optional here: the OwnerRez adapter hands off to

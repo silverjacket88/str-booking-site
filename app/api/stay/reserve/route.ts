@@ -1,10 +1,9 @@
 import { NextRequest } from "next/server";
-import { checkCabins, checkoutUrl } from "@/lib/stay/search";
-import { stayOffer } from "@/lib/stay/config";
+import { checkCabins, checkoutUrl, codeToSend } from "@/lib/stay/search";
 import { parseTrip } from "@/lib/stay/trip";
 
 /** Last live check of the chosen cabin, then the OwnerRez checkout link. The
- *  code always goes along: OwnerRez ignores it on dates it doesn't cover. */
+ *  code goes along only when it lowers this guest's price. */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const trip = parseTrip(q.get("checkIn"), q.get("checkOut"), q.get("guests"));
@@ -17,7 +16,7 @@ export async function GET(request: NextRequest) {
     if (cabin.status !== "open") return Response.json({ available: false });
     return Response.json({
       available: true,
-      checkoutUrl: checkoutUrl(propertyId, trip, stayOffer.code),
+      checkoutUrl: checkoutUrl(propertyId, trip, await codeToSend(propertyId, trip)),
     });
   } catch (err) {
     console.error("Stay reserve failed:", err);
