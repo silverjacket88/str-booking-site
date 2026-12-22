@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { ghlAddNote, ghlAddTags, ghlFindByPhone, ghlRemoveTags, ghlUpsertContact } from "@/lib/ghl";
 import { properties } from "@/lib/data/properties";
-import { MAX_GROUP, MAX_PARTY, PAIR_IDS, stayFields, stayTags } from "@/lib/stay/config";
+import { MAX_PARTY, PAIR_IDS, stayFields, stayTags } from "@/lib/stay/config";
 import { encodeWaitlistKey, longRange, needsPair, parseTrip, tripFields } from "@/lib/stay/trip";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,14 +25,9 @@ export async function POST(request: NextRequest) {
   }
 
   const isWaitlist = body.kind === "waitlist";
-  const trip = parseTrip(
-    body.checkIn,
-    body.checkOut,
-    body.guests,
-    isWaitlist ? MAX_PARTY : MAX_GROUP
-  );
+  const trip = parseTrip(body.checkIn, body.checkOut, body.guests, MAX_PARTY);
   const asked = Array.isArray(body.propertyIds) ? body.propertyIds.map(String) : [];
-  // A big group always waits for both cabins of the pair.
+  // A big group always means both cabins of the pair.
   const ids = trip && needsPair(trip.guests) ? PAIR_IDS : asked;
   const cabins = properties.filter((p) => ids.includes(p.id));
   const firstName = text(body.firstName);

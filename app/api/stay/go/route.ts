@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { PAIR_IDS } from "@/lib/stay/config";
-import { checkCabins, checkoutUrl } from "@/lib/stay/search";
+import { checkCabins, checkoutUrl, codeToSend } from "@/lib/stay/search";
 import { parseTrip } from "@/lib/stay/trip";
 
 /**
@@ -15,13 +15,15 @@ export async function GET(request: NextRequest) {
   const trip = parseTrip(q.get("checkIn"), q.get("checkOut"), q.get("guests"));
   const id = q.get("propertyId") ?? "";
   const other = q.get("with");
-  const back = new URL("/cabins", request.nextUrl.origin);
+  const fromStay = q.get("from") === "stay"; // the social funnel, which offers the code
+  const back = new URL(fromStay ? "/stay" : "/cabins", request.nextUrl.origin);
   if (!trip || !PAIR_IDS.includes(id)) return Response.redirect(back.toString(), 302);
 
   back.search = new URLSearchParams({
-    checkIn: trip.checkIn,
-    checkOut: trip.checkOut,
+    [fromStay ? "in" : "checkIn"]: trip.checkIn,
+    [fromStay ? "out" : "checkOut"]: trip.checkOut,
     guests: q.get("party") ?? String(trip.guests),
+    ...(fromStay && q.get("src") ? { src: q.get("src")! } : {}),
   }).toString();
 
   try {
@@ -29,7 +31,8 @@ export async function GET(request: NextRequest) {
     const cabins = await checkCabins({ ...trip, guests: 1 });
     const isOpen = (cabinId: string) => cabins.some((c) => c.id === cabinId && c.status === "open");
     if (!isOpen(id) || (other && !isOpen(other))) return Response.redirect(back.toString(), 302);
-    return Response.redirect(checkoutUrl(id, trip), 302);
+    const code = fromStay ? await codeToSend(id, trip) : undefined;
+    return Response.redirect(checkoutUrl(id, trip, code), 302);
   } catch (err) {
     console.error("Pair checkout check failed:", err);
     return Response.redirect(back.toString(), 302);

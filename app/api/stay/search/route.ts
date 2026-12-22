@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { canBook, checkCabins, codeLowersPrice, findAlternatives, Alternative } from "@/lib/stay/search";
-import { MAX_PARTY, stayOffer } from "@/lib/stay/config";
-import { needsPair, parseTrip } from "@/lib/stay/trip";
+import { MAX_PARTY, PAIR_IDS, stayOffer } from "@/lib/stay/config";
+import { needsPair, parseTrip, splitPair } from "@/lib/stay/trip";
 
 /** Live check of all cabins. Also says whether the code can be promised for
  *  these dates, and finds nearby open dates when nothing is free.
@@ -43,9 +43,12 @@ export async function GET(request: NextRequest) {
     let codeWorks = false;
 
     // Both extras are allowed to fail: the guest still sees the right screen.
-    if (firstOpen && q.get("offer") !== "no" && !needsPair(trip.guests)) {
+    if (firstOpen && q.get("offer") !== "no") {
       // The code's date limits are the same for every cabin, so one is enough.
-      codeWorks = await codeLowersPrice(firstOpen.id, trip).catch((err) => {
+      const [id, guests] = needsPair(trip.guests)
+        ? [PAIR_IDS[0], splitPair(trip.guests)[0]]
+        : [firstOpen.id, trip.guests];
+      codeWorks = await codeLowersPrice(id, { ...trip, guests }).catch((err) => {
         console.error("Stay offer pricing failed:", err);
         return false;
       });

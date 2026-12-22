@@ -42,6 +42,8 @@
 .guests button { width: 44px; height: 44px; border: 1px solid #c39b4b; border-radius: 22px; font-size: 22px; line-height: 1; }
 .guests button:disabled { opacity: 0.4; }
 .guests output { width: 34px; text-align: center; font-weight: 700; }
+.duoHint { text-align: center; color: #ffebb4; font-size: 16px; }
+.duoHint:empty { display: none; }
 /* The button stays in reach on short in-app browser windows. */
 .sticky { position: sticky; bottom: 0; z-index: 2; margin: 0 -20px; padding: 6px 20px 10px; background: linear-gradient(180deg, rgba(30, 18, 8, 0), #1e1208 30%); }
 .gold { width: 100%; height: 56px; border-radius: 28px; background: #c9a84c; color: #22332a; font-size: 20px; font-weight: 700; transition: background 0.2s; }
@@ -91,12 +93,22 @@
 .outline:hover { border-color: #f3f1ec; }
 
 .cabins { display: grid; gap: 2px; margin: 22px 0 20px; }
+.cabins[hidden] { display: none; }
 .cabins li { position: relative; height: 216px; overflow: hidden; }
 .cabins li::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13, 17, 22, 0) 30%, rgba(13, 17, 22, 0.9) 100%); }
 .cabins li > div { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .cabins h2 { font-size: 22px; font-weight: 700; line-height: 1.2; }
 .cabins p { font-size: 16px; }
 .cabins .ivory { flex: none; min-height: 46px; font-size: 17px; }
+.duo { position: relative; width: 100%; max-width: 900px; margin: 22px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; text-align: center; --h: clamp(170px, 34vw, 320px); }
+.duoPhoto { position: relative; height: var(--h); overflow: hidden; margin-bottom: 12px; }
+.duo strong { display: block; font-size: 26px; font-style: italic; line-height: 1.15; }
+.duo span { font-size: 16px; color: #d3d5d6; }
+.duoPlus { position: absolute; left: 50%; top: calc(var(--h) / 2); width: 58px; height: 58px; padding: 9px; transform: translate(-50%, -50%); border-radius: 50%; background: #c9a84c; color: #0d1116; border: 4px solid #0d1116; fill: none; }
+.duoTotal { margin: 16px 0 20px; text-align: center; font-size: 22px; font-weight: 700; font-style: italic; color: #dcb964; }
+.step { justify-content: flex-start; gap: 14px; text-align: left; line-height: 1.2; }
+.step b { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #0d1116; color: #f3f1ec; display: grid; place-items: center; }
+.step small { display: block; font-size: 14px; font-weight: 400; }
 .other { color: #d3d5d6; }
 .fine { font-size: 14px; color: #d3d5d6; text-align: center; }
 

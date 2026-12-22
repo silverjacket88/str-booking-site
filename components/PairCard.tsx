@@ -7,6 +7,7 @@ import WaitlistForm from "@/components/WaitlistForm";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
 import { MAX_PARTY, PAIR_IDS, stayPhotos } from "@/lib/stay/config";
+import { openedCheckouts, pairCheckoutHref, rememberCheckout, secondHalf } from "@/lib/stay/pairProgress";
 import type { Alternative, CabinResult } from "@/lib/stay/search";
 import { Trip, plural, shortRange, splitPair } from "@/lib/stay/trip";
 
@@ -27,12 +28,14 @@ export default function PairCard({
   alternatives: Alternative[];
   onPickDates: (checkIn: string, checkOut: string) => void;
 }) {
-  const [opened, setOpened] = useState<string[]>([]);
+  const [opened, setOpened] = useState(() => openedCheckouts(trip));
   const split = splitPair(guests);
   const statuses = pair.map((p) => cabins?.find((c) => c.id === p.id));
   const booked = pair.filter((_, i) => statuses[i]?.status === "booked");
   const reasons = [...new Set(statuses.map((s) => s?.reason).filter(Boolean))];
   const bothOpen = statuses.every((s) => s?.status === "open");
+  const half = cabins ? secondHalf(cabins, opened) : undefined;
+  const toReserve = half ? pair.filter((p) => p.id === half) : pair;
   const range = trip ? shortRange(trip.checkIn, trip.checkOut) : "";
   const stay = trip ? `checkIn=${trip.checkIn}&checkOut=${trip.checkOut}` : "";
 
@@ -105,23 +108,33 @@ export default function PairCard({
           <p className="text-base text-ink">
             Pick your dates above and we&apos;ll check both cabins live.
           </p>
-        ) : !cabins ? null : bothOpen ? (
+        ) : !cabins ? null : bothOpen || half ? (
           <>
-            <p className="font-display text-2xl text-ink">Both are open {range}</p>
-            <p className="mt-2">
-              This takes <strong className="text-ink">two bookings, one for each cabin</strong>, so
-              reserve both. Each has its own checkout and cleaning fee.
+            <p className="font-display text-2xl text-ink">
+              {half ? `One more to go for ${range}` : `Both are open ${range}`}
             </p>
+            {half ? (
+              <p className="mt-2">
+                If you just booked {booked[0].name}, reserve{" "}
+                <strong className="text-ink">{toReserve[0].name}</strong> now to fit your whole
+                group.
+              </p>
+            ) : (
+              <p className="mt-2">
+                This takes <strong className="text-ink">two bookings, one for each cabin</strong>,
+                so reserve both. Each has its own checkout and cleaning fee.
+              </p>
+            )}
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {pair.map((p, i) => (
+              {toReserve.map((p) => {
+                const i = pair.indexOf(p);
+                return (
                 <a
                   key={p.id}
-                  href={`/api/stay/go?propertyId=${p.id}&${stay}&guests=${split[i]}&party=${guests}${
-                    opened.includes(pair[1 - i].id) ? "" : `&with=${pair[1 - i].id}`
-                  }`}
+                  href={pairCheckoutHref(trip, p.id, split[i], opened)}
                   target="_blank"
                   rel="noopener"
-                  onClick={() => setOpened((ids) => (ids.includes(p.id) ? ids : [...ids, p.id]))}
+                  onClick={() => setOpened(rememberCheckout(trip, p.id))}
                   className="flex items-center gap-3 rounded-lg bg-forest px-4 py-3 text-cream transition-colors hover:bg-forest-dark"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream text-lg font-semibold text-forest-dark">
@@ -136,9 +149,10 @@ export default function PairCard({
                     </span>
                   </span>
                 </a>
-              ))}
+                );
+              })}
             </div>
-            {opened.length === 1 && (
+            {opened.length === 1 && !half && (
               <p role="status" className="mt-3 rounded-lg bg-forest/10 p-3 text-forest-dark">
                 Finished that one? Come back here and reserve{" "}
                 {pair.find((p) => !opened.includes(p.id))!.name} too. You need both.

@@ -109,12 +109,10 @@ export function tripPhoto(cabinIds: string[]): string {
 
 /** The trip details GHL emails merge in. */
 export function tripFields(trip: Trip, cabinNames: string, src: string, cabinIds: string[]): Record<string, string> {
-  // /stay handles one cabin at a time, so big groups go to the pair on /cabins.
-  const pair = needsPair(trip.guests);
-  const link = new URL(pair ? "/cabins" : "/stay", siteConfig.url);
+  const link = new URL("/stay", siteConfig.url);
   link.search = new URLSearchParams({
-    [pair ? "checkIn" : "in"]: trip.checkIn,
-    [pair ? "checkOut" : "out"]: trip.checkOut,
+    in: trip.checkIn,
+    out: trip.checkOut,
     guests: String(trip.guests),
     src,
   }).toString();

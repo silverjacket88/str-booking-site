@@ -6,9 +6,10 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import StayCalendar from "@/components/StayCalendar";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
-import { MAX_GROUP, smsConsentText, stayOffer, stayPhotos } from "@/lib/stay/config";
+import { MAX_PARTY, PAIR_IDS, smsConsentText, stayOffer, stayPhotos } from "@/lib/stay/config";
 import type { Alternative, CabinResult } from "@/lib/stay/search";
-import { Trip, nightsBetween, plural, shortRange } from "@/lib/stay/trip";
+import { openedCheckouts, pairCheckoutHref, rememberCheckout, secondHalf } from "@/lib/stay/pairProgress";
+import { Trip, needsPair, nightsBetween, plural, shortRange, splitPair } from "@/lib/stay/trip";
 import s from "@/components/StayFunnel.module.css";
 
 type Step = "dates" | "checking" | "results" | "saved" | "error";
@@ -48,6 +49,7 @@ export default function StayFunnel({
   const [offer, setOffer] = useState<Offer>(null);
   const [reserving, setReserving] = useState("");
   const [notice, setNotice] = useState("");
+  const [opened, setOpened] = useState<string[]>([]); // pair checkouts already opened
   const [form, setForm] = useState<"" | "watch" | "code" | "code-sent">("");
   const panel = useRef<HTMLDivElement>(null);
   const started = useRef(false);
@@ -71,11 +73,23 @@ export default function StayFunnel({
       setCabins(data.cabins);
       setAlternatives(data.alternatives);
       setOffer(data.offer);
+      setOpened(openedCheckouts(next));
+      if (needsPair(next.guests)) {
+        // Checkout may open in this same window inside Facebook or Instagram.
+        // With the trip in the address, Back returns to it, not to a blank page.
+        const q = new URLSearchParams({
+          in: next.checkIn,
+          out: next.checkOut,
+          guests: String(next.guests),
+          src: source,
+        });
+        window.history.replaceState(null, "", `/stay?${q}`);
+      }
       setStep("results");
     } catch {
       setStep("error");
     }
-  }, []);
+  }, [source]);
 
   // Links in our own emails carry the trip, so they go straight to the check.
   useEffect(() => {
@@ -119,6 +133,11 @@ export default function StayFunnel({
   const rule = of("rule");
   const booked = of("booked").map((c) => c.id);
   const tooSmall = of("too_small").map((c) => c.id);
+  // Groups over 12 need both cabins of the pair, so one open isn't enough.
+  const pair = needsPair(guests);
+  const half = pair ? secondHalf(cabins, opened) : undefined;
+  const ready = pair ? open.length === PAIR_IDS.length || Boolean(half) : open.length > 0;
+  const rulesFirst = rule.length > 0 && !(pair && booked.length > 0);
 
   if (step === "dates") {
     return (
@@ -170,13 +189,17 @@ export default function StayFunnel({
               <button
                 type="button"
                 aria-label="One more guest"
-                disabled={guests >= MAX_GROUP}
+                disabled={guests >= MAX_PARTY}
                 onClick={() => setGuests(guests + 1)}
               >
                 +
               </button>
             </div>
           </div>
+          <p className={s.duoHint} aria-live="polite">
+            {needsPair(guests) &&
+              "Your group gets two cabins, right across the street from each other."}
+          </p>
           <div className={s.sticky}>
             <button
               type="button"
@@ -210,9 +233,11 @@ export default function StayFunnel({
           </p>
           <h1>Checking your dates now</h1>
           <ul>
-            {properties.map((p) => (
-              <li key={p.id}>{shortName(p.id)}</li>
-            ))}
+            {properties
+              .filter((p) => !pair || PAIR_IDS.includes(p.id))
+              .map((p) => (
+                <li key={p.id}>{shortName(p.id)}</li>
+              ))}
           </ul>
         </div>
       ) : (
@@ -239,15 +264,30 @@ export default function StayFunnel({
             </div>
           )}
 
-          {step === "results" && open.length > 0 && (
+          {step === "results" && ready && (
             <>
               <div className={s.narrow}>
                 {notice && <p className={s.notice}>{notice}</p>}
                 <h1>
                   {dates}
                   <br />
-                  is open
+                  {half ? "one more to go" : "is open"}
                 </h1>
+                {pair && (
+                  <p className={s.lead}>
+                    {half ? (
+                      <>
+                        If you just booked {shortName(booked[0])}, reserve{" "}
+                        <strong>{shortName(half)}</strong> now to fit your whole group.
+                      </>
+                    ) : (
+                      <>
+                        Your group of {guests} gets <strong>both cabins</strong>, right across the
+                        street from each other.
+                      </>
+                    )}
+                  </p>
+                )}
                 <p className={s.lead}>
                   {offer && (
                     <>
@@ -258,8 +298,17 @@ export default function StayFunnel({
                   The first to reserve gets it.
                 </p>
               </div>
-              <ul className={s.cabins}>
-                {open.map((c) => {
+              {pair && (
+                <PairOffer
+                  trip={trip}
+                  only={half}
+                  opened={opened}
+                  source={source}
+                  onOpen={(id) => setOpened(rememberCheckout(trip, id))}
+                />
+              )}
+              <ul className={s.cabins} hidden={pair}>
+                {(pair ? [] : open).map((c) => {
                   const photo = stayPhotos[c.id];
                   return (
                     <li key={c.id}>
@@ -296,13 +345,13 @@ export default function StayFunnel({
                     {shortName(c.id)} is free, but not for this exact stay. {c.reason}
                   </p>
                 ))}
-                {tooSmall.length > 0 && (
+                {!pair && tooSmall.length > 0 && (
                   <p className={s.other}>
                     {tooSmall.map(shortName).join(" and ")} {tooSmall.length > 1 ? "sleep" : "sleeps"}{" "}
                     up to {cabinById(tooSmall[0]).maxGuests}, too small for your group.
                   </p>
                 )}
-                {booked.length > 0 && form !== "watch" && (
+                {!pair && booked.length > 0 && form !== "watch" && (
                   <p className={s.other}>
                     {booked.map(shortName).join(" and ")} {booked.length > 1 ? "are" : "is"} booked.{" "}
                     <button type="button" className={s.link} onClick={() => setForm("watch")}>
@@ -348,29 +397,40 @@ export default function StayFunnel({
             </>
           )}
 
-          {step === "results" && open.length === 0 && (
+          {step === "results" && !ready && (
             <div className={s.narrow}>
               {notice && <p className={s.notice}>{notice}</p>}
               <h1>
                 {dates}
                 <br />
-                {rule.length ? "needs a small change" : "is taken"}
+                {rulesFirst ? "needs a small change" : "is taken"}
               </h1>
-              {rule.map((c) => (
+              {(rulesFirst ? rule : []).map((c) => (
                 <p key={c.id} className={s.lead}>
                   {shortName(c.id)} is free, but not for this exact stay. {c.reason}
                 </p>
               ))}
-              {rule.length > 0 && (
+              {rulesFirst && (
                 <button type="button" className={s.ivory} onClick={() => setStep("dates")}>
                   Change my dates
                 </button>
               )}
-              {rule.length === 0 && booked.length > 0 && (
+              {!rulesFirst && booked.length > 0 && (
                 <>
                   <p className={s.lead}>
-                    Plans change. Leave your details and we&apos;ll send you the booking link if a
-                    cabin opens.
+                    {pair ? (
+                      <>
+                        A group of {guests} needs {PAIR_IDS.map(shortName).join(" and ")} on the same
+                        nights, and {booked.map(shortName).join(" and ")}{" "}
+                        {booked.length > 1 ? "are" : "is"} booked. Leave your details and we&apos;ll
+                        send you the booking link if both open.
+                      </>
+                    ) : (
+                      <>
+                        Plans change. Leave your details and we&apos;ll send you the booking link if
+                        a cabin opens.
+                      </>
+                    )}
                   </p>
                   <LeadForm
                     kind="waitlist"
@@ -388,7 +448,7 @@ export default function StayFunnel({
                   className={s.outline}
                   onClick={() => search({ checkIn: a.checkIn, checkOut: a.checkOut, guests })}
                 >
-                  Or take {shortRange(a.checkIn, a.checkOut)}, open now
+                  Or take {shortRange(a.checkIn, a.checkOut)}, {pair ? "both open" : "open now"}
                 </button>
               ))}
             </div>
@@ -402,7 +462,7 @@ export default function StayFunnel({
                 for {dates}
               </h1>
               <p className={s.lead}>
-                If a cabin opens, the booking link comes straight to you. We don&apos;t hold dates,
+                {pair ? "If both cabins open" : "If a cabin opens"}, the booking link comes straight to you. We don&apos;t hold dates,
                 so the first to book gets it.
               </p>
               <button type="button" className={s.ivory} onClick={() => setStep("dates")}>
@@ -415,6 +475,89 @@ export default function StayFunnel({
         </div>
       )}
     </div>
+  );
+}
+
+/** Photo + photo, so it's obvious a big group gets two cabins, then one numbered
+ *  button per checkout. `only` is set once the first cabin has been booked. */
+function PairOffer({
+  trip,
+  only,
+  opened,
+  source,
+  onOpen,
+}: {
+  trip: Trip;
+  only?: string;
+  opened: string[];
+  source: string;
+  onOpen: (id: string) => void;
+}) {
+  const split = splitPair(trip.guests);
+  const left = PAIR_IDS.find((id) => !opened.includes(id));
+  return (
+    <>
+      <div className={s.duo}>
+        {PAIR_IDS.map((id) => (
+          <div key={id}>
+            <div className={s.duoPhoto}>
+              <Image
+                src={stayPhotos[id].src}
+                alt={stayPhotos[id].alt}
+                fill
+                sizes="(min-width: 960px) 450px, 50vw"
+              />
+            </div>
+            <strong>Sleeps {cabinById(id).maxGuests}</strong>
+            <span>{shortName(id)}</span>
+          </div>
+        ))}
+        <svg className={s.duoPlus} viewBox="0 0 24 24" aria-hidden>
+          <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      </div>
+      <p className={s.duoTotal}>Together, sleeps {MAX_PARTY}</p>
+      <div className={s.narrow}>
+        {!only && (
+          <p className={s.lead}>
+            This takes <strong>two bookings, one for each cabin</strong>, so reserve both. Each has
+            its own checkout and cleaning fee.
+          </p>
+        )}
+        {PAIR_IDS.map((id, i) =>
+          only && id !== only ? null : (
+            <a
+              key={id}
+              className={`${s.ivory} ${s.step}`}
+              href={pairCheckoutHref(trip, id, split[i], opened, { from: "stay", src: source })}
+              target="_blank"
+              rel="noopener"
+              onClick={() => onOpen(id)}
+            >
+              <b aria-hidden>{i + 1}</b>
+              <span>
+                Reserve {shortName(id)}
+                <small>
+                  {opened.includes(id) ? "Checkout opened" : `for ${plural(split[i], "guest")}`}
+                </small>
+              </span>
+            </a>
+          )
+        )}
+        {opened.length === 1 && !only && left && (
+          <p className={s.notice} role="status">
+            Finished that one? Come back here and reserve {shortName(left)} too. You need both.
+          </p>
+        )}
+        <p className={s.other}>
+          Rather have us set up both? Call{" "}
+          <a className={s.link} href={phoneHref}>
+            {siteConfig.supportPhoneDisplay}
+          </a>
+          .
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -488,7 +631,10 @@ function LeadForm({
         <p className={s.summary}>
           <strong>{shortRange(trip.checkIn, trip.checkOut)}</strong>
           <span>
-            {plural(trip.guests, "guest")}, {listNames(propertyIds)}
+            {plural(trip.guests, "guest")},{" "}
+            {needsPair(trip.guests)
+              ? PAIR_IDS.map(shortName).join(" and ")
+              : listNames(propertyIds)}
           </span>
         </p>
       )}
