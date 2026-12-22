@@ -37,5 +37,6 @@ export const stayFields = {
   guests: "trip_guests", // "Trip Guests"
   cabins: "trip_cabins", // "Trip Cabins"
   link: "trip_link", // "Trip Link"
+  photo: "trip_photo", // "Trip Photo" (email photo panel for exactly these cabins)
   key: "waitlist_key", // "Waitlist Key"
 } as const;

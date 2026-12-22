@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
         const names = properties.filter((p) => open.some((o) => o.id === p.id)).map((p) => p.name);
         // Rewrites every trip field, because the guest may have looked at other
         // dates since joining and the email must describe the ones that opened.
-        await ghlUpdateFields(contact.id, tripFields(trip, names.join(" and "), "waitlist"));
+        await ghlUpdateFields(contact.id, tripFields(trip, names.join(" and "), "waitlist", open.map((o) => o.id)));
         await ghlAddTags(contact.id, [stayTags.opened]);
         await ghlRemoveTags(contact.id, [stayTags.waitlist]);
         summary.opened++;

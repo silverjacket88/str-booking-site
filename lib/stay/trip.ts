@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/config";
+import { properties } from "@/lib/data/properties";
 import { MAX_GROUP, MAX_NIGHTS, stayFields } from "@/lib/stay/config";
 
 // Dates are plain yyyy-mm-dd strings everywhere; math is done in UTC so a
@@ -79,8 +80,18 @@ export function decodeWaitlistKey(value: unknown): (Trip & { propertyIds: string
   return { checkIn: m[1], checkOut: m[2], guests: Number(m[3]), propertyIds: m[4].split(",") };
 }
 
+/**
+ * The email photo panel for exactly these cabins. Files live in public/stay/email,
+ * named by property id in site order (River, Sunset, WTH), one per combination, so a
+ * guest only ever sees the photos of the cabins named in their email.
+ */
+export function tripPhoto(cabinIds: string[]): string {
+  const slug = properties.filter((p) => cabinIds.includes(p.id)).map((p) => p.id).join("-");
+  return new URL(`/stay/email/${slug || "dawn"}.jpg`, siteConfig.url).toString();
+}
+
 /** The trip details GHL emails merge in. */
-export function tripFields(trip: Trip, cabinNames: string, src: string): Record<string, string> {
+export function tripFields(trip: Trip, cabinNames: string, src: string, cabinIds: string[]): Record<string, string> {
   const link = new URL("/stay", siteConfig.url);
   link.search = new URLSearchParams({
     in: trip.checkIn,
@@ -93,5 +104,6 @@ export function tripFields(trip: Trip, cabinNames: string, src: string): Record<
     [stayFields.guests]: String(trip.guests),
     [stayFields.cabins]: cabinNames,
     [stayFields.link]: link.toString(),
+    [stayFields.photo]: tripPhoto(cabinIds),
   };
 }

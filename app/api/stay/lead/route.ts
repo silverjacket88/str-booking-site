@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       phone: digits ? `+1${digits}` : undefined,
       source: `Stay funnel (${source})`,
       fields: {
-        ...tripFields(trip, names, isWaitlist ? "waitlist" : "saved-offer"),
+        ...tripFields(trip, names, isWaitlist ? "waitlist" : "saved-offer", cabins.map((c) => c.id)),
         ...(isWaitlist ? { [stayFields.key]: encodeWaitlistKey(trip, cabins.map((c) => c.id)) } : {}),
       },
     });
