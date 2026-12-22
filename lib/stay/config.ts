@@ -16,9 +16,9 @@ export const MAX_NIGHTS = 28;
 
 /** Photos for the funnel, one per cabin. Never swap photos between cabins. */
 export const stayPhotos: Record<string, { src: string; alt: string; line: string }> = {
-  "361555": { src: "/stay/wth.jpg", alt: "Hot tub at sunrise at The WTH Cabin", line: "mountain views" },
-  "411998": { src: "/stay/river.jpg", alt: "Take Me To The River Cabin above the water", line: "on the water" },
-  "480455": { src: "/stay/sunset.jpg", alt: "The porch at sunset at Chasing Sunset Cabin", line: "sunset porch" },
+  "361555": { src: "/stay/wth.jpg", alt: "Hot tub at sunrise at The WTH Cabin", line: "Amazing Mountain Views" },
+  "411998": { src: "/stay/river.jpg", alt: "Take Me To The River Cabin above the water", line: "Private Waterfront" },
+  "480455": { src: "/stay/sunset.jpg", alt: "The porch at sunset at Chasing Sunset Cabin", line: "Sunset Porch" },
 };
 
 /** GHL tags. Your workflows trigger on these, so rename them in both places. */

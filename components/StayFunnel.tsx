@@ -271,9 +271,9 @@ export default function StayFunnel({
                       />
                       <div>
                         <div>
-                          <h2>{shortName(c.id)}</h2>
+                          <h2>{cabinById(c.id).name}</h2>
                           <p>
-                            Sleeps {cabinById(c.id).maxGuests}, {photo.line}
+                            Sleeps {cabinById(c.id).maxGuests} · {photo.line}
                           </p>
                         </div>
                         <button
