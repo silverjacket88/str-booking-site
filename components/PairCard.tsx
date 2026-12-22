@@ -67,7 +67,7 @@ export default function PairCard({
                   className={`absolute right-2 top-2 rounded-full px-3 py-1 text-xs font-medium shadow-sm ${
                     statuses[i]?.status === "booked"
                       ? "bg-booked text-white"
-                      : "bg-forest text-cream"
+                      : "bg-open text-white"
                   }`}
                 >
                   {statuses[i]?.status === "booked" ? "Booked" : "Open"}

@@ -41,7 +41,7 @@ export default function PropertyCard({
           <span
             className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium shadow-sm ${
               availability === "open"
-                ? "bg-forest text-cream"
+                ? "bg-open text-white"
                 : availability === "booked"
                   ? "bg-booked text-white"
                   : "bg-ink/80 text-cream"
