@@ -22,8 +22,11 @@ type SortOption = "bedrooms-desc" | "bedrooms-asc" | "guests-desc";
 
 export default function CabinsBrowser({
   initial,
+  ratings,
 }: {
   initial: SearchFilters & { tag?: string };
+  /** Live guest rating by property id. */
+  ratings: Record<string, number>;
 }) {
   const router = useRouter();
 
@@ -333,7 +336,7 @@ export default function CabinsBrowser({
             return (
               <div key={p.id}>
                 <PropertyCard
-                  property={p}
+                  property={{ ...p, rating: ratings[p.id] ?? p.rating }}
                   checkIn={trip?.checkIn}
                   checkOut={trip?.checkOut}
                   guests={guests !== "0" ? guests : ""}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CabinsBrowser from "@/components/CabinsBrowser";
 import { properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import { market } from "@/lib/data/market";
 
 const title = `Cabin Rentals in ${market.towns.join(", ")}, ${market.state}`;
@@ -23,6 +24,9 @@ export default async function CabinsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
+  const ratings = Object.fromEntries(
+    (await getPropertiesWithReviews()).map((p) => [p.id, p.rating])
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-14">
@@ -40,6 +44,7 @@ export default async function CabinsPage({
 
       <div className="mt-10">
         <CabinsBrowser
+          ratings={ratings}
           initial={{
             minBedrooms: Number(firstValue(params.bedrooms) ?? 0) || undefined,
             minGuests: Number(firstValue(params.guests) ?? 0) || undefined,

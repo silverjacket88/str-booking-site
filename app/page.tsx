@@ -17,14 +17,16 @@ import OurCabinsHeading from "@/components/OurCabinsHeading";
 import PriceComparisonSection from "@/components/PriceComparisonSection";
 import BlogCard from "@/components/blog/BlogCard";
 import { market } from "@/lib/data/market";
-import { properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import { reviews } from "@/lib/data/reviews";
 import { getSortedBlogPosts } from "@/lib/data/blog";
 import { siteConfig } from "@/lib/config";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const properties = await getPropertiesWithReviews();
   const avgRating = properties.reduce((sum, p) => sum + p.rating, 0) / properties.length;
   const latestPosts = getSortedBlogPosts().slice(0, 3);
+  const [headlineMain, headlineRegion] = siteConfig.seoHeadline.split(" | ");
 
   return (
     <>
@@ -33,9 +35,13 @@ export default function HomePage() {
         <HeroVideoBackground />
 
         <div className="mx-auto max-w-7xl px-6 pb-24 pt-28 md:pb-16 md:pt-36">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream">
-            {market.name}, {market.state}
-          </p>
+          {/* One line with a bar on desktop; two lines, no bar, on phones. */}
+          <h1 className="text-[11px] font-semibold uppercase leading-4 tracking-[0.05em] text-cream max-[374px]:text-[10px] max-[374px]:tracking-normal md:text-xs md:tracking-[0.2em]">
+            {headlineMain}
+            <span className="hidden md:inline"> | </span>
+            <br className="md:hidden" />
+            {headlineRegion}
+          </h1>
           <HeroQA />
           <div className="mx-auto mt-8 hidden max-w-3xl md:block">
             <SearchWidget />

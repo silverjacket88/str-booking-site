@@ -5,6 +5,8 @@ export const siteConfig = {
   url: "https://alderfordhomes.com",
   name: "Alderford Homes",
   shortName: "Alderford",
+  // Homepage <title> and the H1 caption above the hero animation.
+  seoHeadline: "Cabin Rentals near Gatlinburg & Pigeon Forge | Smoky Mountains",
   brandTagline: "Hospitality",
   tagline: "Smoky Mountain cabins, run like they're our own.",
   description:

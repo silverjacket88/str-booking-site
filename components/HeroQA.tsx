@@ -114,10 +114,10 @@ export default function HeroQA() {
 
   return (
     <>
-      <h1 className="mt-4 max-w-2xl min-h-[10rem] font-display text-4xl leading-[1.1] tracking-tight text-cream sm:min-h-[9rem] sm:text-5xl md:min-h-[11rem] md:text-6xl">
+      <p className="mt-4 max-w-2xl min-h-[10rem] font-display text-4xl leading-[1.1] tracking-tight text-cream sm:min-h-[9rem] sm:text-5xl md:min-h-[11rem] md:text-6xl">
         {pair && renderPartial(pair.q, typedCount)}
         <span className="ml-1 inline-block h-[0.85em] w-[3px] animate-pulse bg-cream align-middle" />
-      </h1>
+      </p>
       <div className="mt-6 max-w-xl min-h-[4rem]">
         <p
           className={`text-base text-cream/90 transition-opacity duration-500 ease-in-out md:text-lg ${

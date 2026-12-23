@@ -1,11 +1,12 @@
 import { siteConfig } from "@/lib/config";
 import { market } from "@/lib/data/market";
-import { properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 
 // llms.txt - an emerging convention (llmstxt.org) for giving AI assistants
 // a concise, structured summary of a site. Generated from the same real
 // data the rest of the site renders, so it can't drift out of sync.
 export async function GET() {
+  const properties = await getPropertiesWithReviews();
   const avgRating = properties.reduce((sum, p) => sum + p.rating, 0) / properties.length;
   const totalReviews = properties.reduce((sum, p) => sum + p.reviewCount, 0);
 

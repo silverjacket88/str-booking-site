@@ -1,6 +1,5 @@
 import { siteConfig } from "@/lib/config";
 import { market } from "@/lib/data/market";
-import { properties } from "@/lib/data/properties";
 import { BlogPost, Property } from "@/lib/types";
 
 // All structured data here is built directly from siteConfig / lib/data -
@@ -10,20 +9,20 @@ import { BlogPost, Property } from "@/lib/types";
 // address after booking, and structured data should match what the page
 // actually discloses.
 
-function avgRating() {
+function avgRating(properties: Property[]) {
   return properties.reduce((sum, p) => sum + p.rating, 0) / properties.length;
 }
 
-function totalReviews() {
+function totalReviews(properties: Property[]) {
   return properties.reduce((sum, p) => sum + p.reviewCount, 0);
 }
 
-function priceRange() {
+function priceRange(properties: Property[]) {
   const prices = properties.map((p) => p.basePrice);
   return `$${Math.min(...prices)}-$${Math.max(...prices)}`;
 }
 
-export function organizationJsonLd() {
+export function organizationJsonLd(properties: Property[]) {
   return {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
@@ -33,7 +32,7 @@ export function organizationJsonLd() {
     url: siteConfig.url,
     telephone: siteConfig.supportPhoneDisplay,
     email: siteConfig.supportEmail,
-    priceRange: priceRange(),
+    priceRange: priceRange(properties),
     address: {
       "@type": "PostalAddress",
       addressLocality: market.name,
@@ -46,8 +45,8 @@ export function organizationJsonLd() {
     })),
     aggregateRating: {
       "@type": "AggregateRating",
-      ratingValue: Number(avgRating().toFixed(2)),
-      reviewCount: totalReviews(),
+      ratingValue: Number(avgRating(properties).toFixed(2)),
+      reviewCount: totalReviews(properties),
       bestRating: 5,
     },
     makesOffer: properties.map((p) => ({

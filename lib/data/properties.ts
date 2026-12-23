@@ -6,6 +6,9 @@ export const properties: Property[] = [
   {
     id: "411998", // real OwnerRez property_id
     slug: "take-me-to-the-river-cabin",
+    seoTitle: "Riverfront Cabin near Gatlinburg, TN | Take Me To The River",
+    seoDescription:
+      "Swim and fish in the Little Pigeon River, steps from your cabin. Private hot tub, fire pit, game room. Sleeps 8. 6 min to the national park. Book direct.",
     name: "Take Me To The River Cabin",
     city: "Sevierville",
     state: "TN",
@@ -19,7 +22,7 @@ export const properties: Property[] = [
     bedrooms: 3,
     baths: 2.5,
     rating: 5,
-    reviewCount: 103,
+    reviewCount: 121,
     tags: ["hot-tub", "on-the-water", "game-room", "family", "fire-pit"],
     amenities: [
       "Private hot tub",
@@ -54,6 +57,9 @@ export const properties: Property[] = [
   {
     id: "480455", // real OwnerRez property_id
     slug: "chasing-sunset-cabin",
+    seoTitle: "Mountain View Cabin near Pigeon Forge - 3 Bedroom, Hot Tub | Chasing Sunset",
+    seoDescription:
+      "Watch the sunset and city lights from your private hot tub. 3 bedrooms, game room, fire pit. Sleeps 8. 30-35 min to Pigeon Forge. Book direct.",
     name: "Chasing Sunset Cabin",
     city: "Sevierville",
     state: "TN",
@@ -67,7 +73,7 @@ export const properties: Property[] = [
     bedrooms: 3,
     baths: 2.5,
     rating: 5,
-    reviewCount: 24,
+    reviewCount: 36,
     tags: ["hot-tub", "mountain-views", "couples", "family", "fire-pit"],
     amenities: [
       "Private hot tub with mountain views",
@@ -101,6 +107,9 @@ export const properties: Property[] = [
   {
     id: "361555", // real OwnerRez property_id
     slug: "the-wth-cabin",
+    seoTitle: "5 Bedroom Cabin near Pigeon Forge - Mountain Views, Hot Tub | The WTH Cabin",
+    seoDescription:
+      "True 5 bedroom cabin - no lofts, no sofa beds. 2 king suites, mountain views, hot tub, game room. Sleeps 12. 30-35 min to Pigeon Forge. Book direct.",
     name: "The WTH Cabin",
     city: "Sevierville",
     state: "TN",
@@ -114,7 +123,7 @@ export const properties: Property[] = [
     bedrooms: 5,
     baths: 3.5,
     rating: 4.99,
-    reviewCount: 151,
+    reviewCount: 164,
     tags: ["hot-tub", "mountain-views", "game-room", "large-groups", "fire-pit"],
     amenities: [
       "Private hot tub & jacuzzi",

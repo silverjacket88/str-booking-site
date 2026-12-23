@@ -1,33 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { market } from "@/lib/data/market";
-import { properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import { reviews } from "@/lib/data/reviews";
 import ReviewCard from "@/components/ReviewCard";
 
-const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-const reviewsTitle = `Guest Reviews - ${avgRating.toFixed(2)} out of 5`;
-const reviewsDescription = `${reviews.length} real guest reviews across our ${market.name} cabins, pulled directly from our booking system.`;
+function sumReviews(properties: { reviewCount: number }[]) {
+  return properties.reduce((sum, p) => sum + p.reviewCount, 0);
+}
 
-export const metadata: Metadata = {
-  title: reviewsTitle,
-  description: reviewsDescription,
-  alternates: { canonical: "/reviews" },
-  openGraph: { title: reviewsTitle, description: reviewsDescription, url: "/reviews" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const properties = await getPropertiesWithReviews();
+  const title = `${sumReviews(properties)} Guest Reviews`;
+  const description = `${sumReviews(properties)} guest reviews across our ${properties.length} ${market.name} cabins. Read a selection of real reviews from our guests.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/reviews" },
+    openGraph: { title, description, url: "/reviews" },
+  };
+}
 
-export default function ReviewsPage() {
+export default async function ReviewsPage() {
+  const properties = await getPropertiesWithReviews();
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <p className="text-xs font-semibold uppercase tracking-wider text-forest">
         Why guests love us
       </p>
       <h1 className="mt-2 font-display text-4xl tracking-tight text-ink md:text-5xl">
-        {`${avgRating.toFixed(2)} out of 5, across ${reviews.length} reviews.`}
+        {`${sumReviews(properties)} guest reviews across our ${properties.length} cabins.`}
       </h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        Every review here is real, pulled directly from our booking system - nothing curated
-        or written for show.
+        Here is a selection of real reviews from our guests, pulled directly from our booking
+        system.
       </p>
 
       {properties.map((property) => {

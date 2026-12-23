@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/lib/config";
-import { properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import { market } from "@/lib/data/market";
 import StatsBar from "@/components/StatsBar";
 
@@ -14,7 +14,8 @@ export const metadata: Metadata = {
   openGraph: { title: aboutTitle, description: siteConfig.founderStoryTitle, url: "/about" },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const properties = await getPropertiesWithReviews();
   const avgRating = properties.reduce((sum, p) => sum + p.rating, 0) / properties.length;
 
   return (

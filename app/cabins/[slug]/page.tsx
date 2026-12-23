@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProperty, properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import { standardAmenities } from "@/lib/data/standardAmenities";
 import { getAmenityTag } from "@/lib/data/amenityTags";
 import PropertyGallery from "@/components/PropertyGallery";
@@ -11,7 +12,6 @@ import StructuredData from "@/components/StructuredData";
 import { parseTrip } from "@/lib/stay/trip";
 import { propertyJsonLd, breadcrumbJsonLd } from "@/lib/seo/structuredData";
 import { siteConfig } from "@/lib/config";
-import { market } from "@/lib/data/market";
 import { getRelatedPostsForProperty } from "@/lib/data/blog";
 import BlogCard from "@/components/blog/BlogCard";
 
@@ -25,10 +25,10 @@ export async function generateMetadata(props: {
   const { slug } = await props.params;
   const property = getProperty(slug);
   if (!property) return {};
-  const title = `${property.name} - ${market.name}, ${market.state} Cabin Rental`;
-  const description = `${property.tagline} Sleeps ${property.maxGuests}, ${property.bedrooms} bedrooms. ${property.rating.toFixed(2)} stars (${property.reviewCount} reviews). From $${property.basePrice}/night, book direct - no platform fees.`;
+  const title = property.seoTitle;
+  const description = property.seoDescription;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/cabins/${property.slug}` },
     openGraph: {
@@ -56,7 +56,7 @@ export default async function PropertyPage(props: {
 }) {
   const { slug } = await props.params;
   const searchParams = await props.searchParams;
-  const property = getProperty(slug);
+  const property = (await getPropertiesWithReviews()).find((p) => p.slug === slug);
   if (!property) notFound();
 
   const allAmenities = [...property.amenities, ...standardAmenities];

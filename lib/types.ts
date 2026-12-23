@@ -34,6 +34,10 @@ export interface BedroomConfig {
 export interface Property {
   id: string;
   slug: string;
+  /** Full <title> for the cabin page (no site-name suffix added). */
+  seoTitle: string;
+  /** Meta description for the cabin page - keep to about 155 characters. */
+  seoDescription: string;
   name: string;
   city: string;
   state: string;
@@ -43,6 +47,7 @@ export interface Property {
   maxGuests: number;
   bedrooms: number;
   baths: number;
+  /** Saved fallbacks - pages show live totals via lib/reviews/liveReviewStats.ts. */
   rating: number;
   reviewCount: number;
   tags: AmenityTag[];

@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { siteConfig } from "@/lib/config";
 import { properties } from "@/lib/data/properties";
+import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import StructuredData from "@/components/StructuredData";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structuredData";
 
@@ -29,7 +30,7 @@ const montserrat = Montserrat({
   weight: ["300", "400", "700"],
 });
 
-const defaultTitle = `${siteConfig.name} | Smoky Mountain Cabin Rentals in Sevierville, Pigeon Forge & Gatlinburg, TN`;
+const defaultTitle = siteConfig.seoHeadline;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -71,7 +72,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -82,7 +83,7 @@ export default function RootLayout({
       className={`${fraunces.variable} ${inter.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
-        <StructuredData data={organizationJsonLd()} />
+        <StructuredData data={organizationJsonLd(await getPropertiesWithReviews())} />
         <StructuredData data={websiteJsonLd()} />
         <Header />
         <main className="flex-1">{children}</main>
