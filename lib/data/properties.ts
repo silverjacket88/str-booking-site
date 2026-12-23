@@ -16,7 +16,41 @@ export const properties: Property[] = [
     tagline: "Private hot tub, direct river access, and a game room - steps from the Little Pigeon River.",
     description: [
       "Escape to Take Me to The River cabin - a private riverfront oasis on the Little Pigeon River in the Smoky Mountains. Wake up to water views, step just seconds to the river, relax in the hot tub, gather around the fire pit, or enjoy arcade games with family and friends.",
-      "Three bedrooms across the main and upper levels - two with king beds, one with a queen bunk - make this an easy fit for couples, families, or small groups. Surrounded by nature yet minutes from the Greenbrier entrance to Great Smoky Mountains National Park.",
+      "Three upstairs bedrooms - two with king beds, one with a queen bunk - make this an easy fit for couples, families, or small groups. Surrounded by nature yet minutes from the Greenbrier entrance to Great Smoky Mountains National Park.",
+    ],
+    sections: [
+      {
+        title: "On the Little Pigeon River",
+        body: [
+          "The cabin sits right above the Little Pigeon River. Take the spiral staircase down from the parking area and you're at the water, with private access for swimming, wading and fishing. Guests have fished from the back deck, snorkeled, and watched a bald eagle fly past the balcony.",
+          "Bring your own tubes and floats, and pack water shoes for the rocks. There is no lifeguard and the river can rise quickly, so watch the weather and stay close to kids.",
+        ],
+      },
+      {
+        title: "Decks, hot tub and fire pit",
+        body: [
+          "Two covered decks face the river. The hot tub is on the lower deck, and you'll find egg chairs, a hammock and Adirondack chairs for slow mornings. Eat outside at the deck table, grill beside the water, then finish the night at the riverside fire pit and swing.",
+        ],
+      },
+      {
+        title: "Inside the cabin",
+        body: [
+          "The living room, dining table and full kitchen share one open space with big windows and an electric fireplace. There's a coffee bar, plus a washer and dryer.",
+          "All three bedrooms are upstairs, and each one opens to the upper deck. The primary king has its own bathroom. The second king and the queen bunk room share a Jack and Jill bathroom. The game room is on the same floor, with air hockey, shuffleboard and an arcade machine.",
+        ],
+      },
+      {
+        title: "Getting around",
+        body: [
+          "The Greenbrier entrance to Great Smoky Mountains National Park is 6 minutes away. Downtown Gatlinburg is about 15 minutes (10 miles), and The Island in Pigeon Forge is about 30 minutes (14 miles).",
+        ],
+      },
+      {
+        title: "Good to know",
+        body: [
+          "There's parking for up to 3 cars. The cabin is close to a public road, so you may hear passing traffic. Cell service is limited nearby, so download your maps before you drive in.",
+        ],
+      },
     ],
     maxGuests: 8,
     bedrooms: 3,
@@ -69,6 +103,39 @@ export const properties: Property[] = [
       "Escape to Chasing Sunset, where every day starts and ends with a breathtaking view. This thoughtfully designed Smoky Mountain cabin offers stunning sunsets, layered mountain views, and sparkling city lights at night.",
       "A main-level king suite, a king loft bedroom, and a queen bunk room near the game level sleep up to 8. Unwind in the hot tub as the sun sets, or gather around the fire pit table after a day exploring Gatlinburg and Pigeon Forge.",
     ],
+    sections: [
+      {
+        title: "The view",
+        body: [
+          "The cabin sits high on the mountain, looking out over ridgelines, the valley and a distant lake. The sun sets in front of the deck, then the city lights come on below. You can watch all of it from the hot tub.",
+        ],
+      },
+      {
+        title: "Decks, fire pit and outdoor games",
+        body: [
+          "The main deck has the hot tub, a dining table with a built-in flame, and bar seating along the rail. A second deck has a sofa and another bar table. Around the cabin you'll find a hammock, a fire pit ringed with chairs, a gas grill, cornhole and a two-lane outdoor bowling alley.",
+        ],
+      },
+      {
+        title: "Who sleeps where",
+        body: [
+          "The main-level king bedroom has its own bathroom with a jetted tub and walk-in shower. Upstairs, the king loft has its own bathroom too. It's open to the living room below, so it suits people who don't mind a little noise.",
+          "The queen bunk beds are on the lower game level, with a half bath. It's a good fit for kids, with foosball, arcade basketball and a Pac-Man machine right outside.",
+        ],
+      },
+      {
+        title: "Getting around",
+        body: [
+          "Pigeon Forge and Dollywood are about 15 miles away, a 30-35 minute drive. Gatlinburg is about 18 miles. The roads are paved with a few sharp switchbacks, so plan to arrive in daylight on your first trip. In winter, bring a 4WD or AWD vehicle in case of snow or ice.",
+        ],
+      },
+      {
+        title: "Good to know",
+        body: [
+          "There are three flights of stairs: one up to the front door, one to the loft and one down to the game level. The driveway fits 2 vehicles. Bringing a bigger group? The WTH Cabin is across the street, and the two cabins together sleep 20.",
+        ],
+      },
+    ],
     maxGuests: 8,
     bedrooms: 3,
     baths: 2.5,
@@ -119,6 +186,40 @@ export const properties: Property[] = [
       "Wake up to panoramic Smoky Mountain views from every room in this upscale cabin. A rare true 5-bedroom layout - no lofts, no sofa beds - means everyone in your group gets real privacy, including two master suites with spa-style bathrooms.",
       "The game room comes stocked with foosball, air hockey, and arcade games, and the private hot tub and fire pit make for easy evenings after a day in the Smokies. Sleeps up to 12.",
     ],
+    sections: [
+      {
+        title: "Five real bedrooms, and who sleeps where",
+        body: [
+          "Every bed is in a bedroom, so nobody ends up in a loft or on a sofa bed.",
+          "The main floor has a king suite with an electric fireplace, a jetted tub and a walk-in shower, plus a bunk room for 3. The second king suite is upstairs, with a private deck and a freestanding tub that looks out at the mountains. The lower level has a second bunk room for 3 and a bedroom with a full-size bunk bed.",
+        ],
+      },
+      {
+        title: "Views, hot tub and fire pit",
+        body: [
+          "The decks look out over layers of Smoky Mountain ridgelines, with no cabins behind you. Soak in the hot tub, take the porch swing or an egg chair, and end the day around the fire pit. Firewood isn't provided, so pick some up on the way.",
+        ],
+      },
+      {
+        title: "Room for the whole group",
+        body: [
+          "The farmhouse table seats all 12 of you. The living room has two sofas, a fireplace for the colder months and a shuffleboard table.",
+          "Downstairs is the media and game room, with a 75-inch TV, a 60-game arcade, air hockey, foosball and basketball.",
+        ],
+      },
+      {
+        title: "Getting around",
+        body: [
+          "Pigeon Forge and Dollywood are about 14 miles away, a 30-35 minute drive. Gatlinburg is about 18 miles. The road is fully paved, with a 2 to 3 mile stretch of switchbacks, so plan to arrive in daylight on your first trip. In winter, bring a 4WD or AWD vehicle in case of snow or ice.",
+        ],
+      },
+      {
+        title: "Good to know",
+        body: [
+          "There's street parking in front for up to 4 vehicles. The cabin has three flights of stairs, inside and out. The hot tub is for ages 13 and up. Need more beds? Chasing Sunset Cabin is across the street, and the two cabins together sleep 20.",
+        ],
+      },
+    ],
     maxGuests: 12,
     bedrooms: 5,
     baths: 3.5,
@@ -133,11 +234,11 @@ export const properties: Property[] = [
       "Panoramic mountain views from every room",
     ],
     bedroomConfigs: [
-      { label: "Bedroom 1", beds: "1 King Bed" },
-      { label: "Bedroom 2", beds: "1 King Bed" },
-      { label: "Bedroom 3", beds: "1 Bunk Bed, 1 Twin Bed" },
-      { label: "Bedroom 4", beds: "1 Bunk Bed, 1 Twin Bed" },
-      { label: "Bedroom 5", beds: "1 Bunk Bed" },
+      { label: "Bedroom 1 - main floor", beds: "1 King Bed" },
+      { label: "Bedroom 2 - upper floor", beds: "1 King Bed" },
+      { label: "Bedroom 3 - main floor", beds: "1 Twin Bunk Bed + Trundle" },
+      { label: "Bedroom 4 - lower level", beds: "1 Twin Bunk Bed + Trundle" },
+      { label: "Bedroom 5 - lower level", beds: "1 Full Bunk Bed" },
     ],
     images: [
       "https://uc.orez.io/i/78053b15ff384503862d26bbee803794-Large",

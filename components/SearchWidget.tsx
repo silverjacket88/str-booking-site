@@ -73,7 +73,7 @@ export default function SearchWidget() {
 
       <button
         type="submit"
-        className="w-full rounded-full bg-forest px-5 py-2.5 text-sm font-medium text-cream shadow-[0_8px_20px_-8px_rgba(63,74,56,0.55)] transition-colors hover:bg-forest-dark"
+        className="w-full whitespace-nowrap rounded-full bg-forest px-5 py-2.5 text-sm font-medium md:px-3 lg:px-5 text-cream shadow-[0_8px_20px_-8px_rgba(63,74,56,0.55)] transition-colors hover:bg-forest-dark"
       >
         Book Your Escape
       </button>

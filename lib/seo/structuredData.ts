@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/config";
+import { propertyPhotos } from "@/lib/data/propertyPhotos";
 import { market } from "@/lib/data/market";
 import { BlogPost, Property } from "@/lib/types";
 
@@ -78,7 +79,7 @@ export function propertyJsonLd(property: Property) {
     name: property.name,
     description: property.description.join(" "),
     url: `${siteConfig.url}/cabins/${property.slug}`,
-    image: property.images,
+    image: propertyPhotos[property.slug].map((photo) => photo.src),
     telephone: siteConfig.supportPhoneDisplay,
     priceRange: `$${property.basePrice}`,
     address: {

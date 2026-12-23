@@ -18,7 +18,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link href="/" className="flex flex-col items-center font-brand text-ink">
+        <Link href="/" className="flex flex-col items-center font-brand text-ink md:whitespace-nowrap">
           <span className="text-lg font-bold uppercase tracking-[0.14em]">
             {siteConfig.name}
           </span>
@@ -27,14 +27,14 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-4 min-[1100px]:flex xl:gap-7">
           {siteConfig.nav.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`font-brand text-xs font-normal uppercase tracking-[0.14em] transition-colors hover:text-forest ${
+                className={`whitespace-nowrap font-brand text-xs font-normal uppercase tracking-[0.08em] transition-colors xl:tracking-[0.14em] hover:text-forest ${
                   active ? "text-forest" : "text-forest-dark"
                 }`}
               >
@@ -44,13 +44,12 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="hidden md:block">
+        {/* Tablets: button beside the menu icon. Full menu once it fits on one line. */}
+        <div className="ml-auto mr-4 hidden md:block min-[1100px]:mx-0">
           <Link
             href={onOwnerPage ? siteConfig.ownerFunnelUrl : "/cabins"}
             target={onOwnerPage ? "_blank" : undefined}
-            className={`rounded-full bg-forest px-5 py-2.5 font-brand text-xs font-bold uppercase tracking-[0.1em] text-cream shadow-[0_8px_20px_-8px_rgba(63,74,56,0.55)] transition-colors hover:bg-forest-dark ${
-              onOwnerPage ? "inline-block whitespace-nowrap" : ""
-            }`}
+            className="inline-block whitespace-nowrap rounded-full bg-forest px-5 py-2.5 font-brand text-xs font-bold uppercase tracking-[0.1em] text-cream shadow-[0_8px_20px_-8px_rgba(63,74,56,0.55)] transition-colors hover:bg-forest-dark"
           >
             {onOwnerPage ? "Free Review" : "Book Your Escape"}
           </Link>
@@ -60,7 +59,7 @@ export default function Header() {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-line md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line min-[1100px]:hidden"
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
           {open ? (
@@ -76,7 +75,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-line/70 bg-cream md:hidden">
+        <div className="border-t border-line/70 bg-cream min-[1100px]:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4">
             {siteConfig.nav.map((item) => (
               <Link

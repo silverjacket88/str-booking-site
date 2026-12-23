@@ -31,6 +31,19 @@ export interface BedroomConfig {
   beds: string;
 }
 
+export type PhotoGroup = "outside" | "living" | "bedrooms" | "games";
+
+export interface PropertyPhoto {
+  src: string;
+  alt: string;
+  group: PhotoGroup;
+}
+
+export interface PropertySection {
+  title: string;
+  body: string[];
+}
+
 export interface Property {
   id: string;
   slug: string;
@@ -44,6 +57,8 @@ export interface Property {
   favoriteLabel: string;
   tagline: string;
   description: string[];
+  /** Titled detail blocks shown under the intro on the cabin page. */
+  sections: PropertySection[];
   maxGuests: number;
   bedrooms: number;
   baths: number;

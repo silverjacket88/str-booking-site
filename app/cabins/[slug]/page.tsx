@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProperty, properties } from "@/lib/data/properties";
+import { propertyPhotos } from "@/lib/data/propertyPhotos";
 import { getPropertiesWithReviews } from "@/lib/reviews/liveReviewStats";
 import { standardAmenities } from "@/lib/data/standardAmenities";
 import { getAmenityTag } from "@/lib/data/amenityTags";
@@ -84,7 +85,7 @@ export default async function PropertyPage(props: {
       </Link>
 
       <div className="mt-4">
-        <PropertyGallery images={property.images} name={property.name} />
+        <PropertyGallery photos={propertyPhotos[property.slug]} name={property.name} />
       </div>
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_380px]">
@@ -134,6 +135,16 @@ export default async function PropertyPage(props: {
                 <p key={i}>{p}</p>
               ))}
             </div>
+            {property.sections.map((section) => (
+              <div key={section.title} className="mt-6">
+                <h3 className="font-display text-lg tracking-tight text-ink">{section.title}</h3>
+                <div className="mt-2 space-y-3 text-sm leading-relaxed text-ink-soft">
+                  {section.body.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-8 sm:grid-cols-4">
