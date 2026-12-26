@@ -7,90 +7,77 @@ export const blogPosts: BlogPost[] = [
     title: "Winter in the Smokies: What's Open, Snow Tubing & Christmas Lights",
     eyebrow: "Winter Guide",
     excerpt:
-      "Which lights stay up into February, how snow tubing works, and what actually closes when the cold sets in - an honest winter guide.",
+      "Winter is when the Smokies slow down, light up, and — if you ask us — show off a little.",
     readTime: "3 min read",
     publishedAt: "2026-12-25",
     heroImage:
       "https://images.unsplash.com/photo-1641933002278-6afabf74d394?w=1600&q=80&auto=format&fit=crop",
     heroImageAlt: "A smiling child sliding down a snowy hill on a snow tube",
     ctaGrid: true,
-    ctaHeadline: "Cold outside, warm water waiting",
+    ctaHeadline: "Cold Outside, Warm Water Waiting",
     ctaBody:
-      "Spend the day on the lights and the tubing hill, then come back to a quiet cabin and a private hot tub. Each of our three Sevierville cabins has one.",
+      "Winter might honestly be our favorite time to host. The crowds thin, the lights stay up for weeks, and there's nothing quite like coming back to a quiet cabin in Sevierville and slipping into a hot tub under a cold, clear sky. Our three cabins — Chasing Sunset, Take Me To The River, and The WTH Cabin — sit minutes from the Parkway and the park entrances, so the lights and the tubing are easy day trips, and the quiet is built in.",
     body: [
       {
         kind: "p",
-        lead: true,
-        text: "Winter is when the Smokies slow down, light up, and - if you ask us - show off a little. If you're planning a cold-weather trip, the first question is always the same: what's actually open?",
+        text: "If you're planning a cold-weather trip, the first question is always the same: what's actually open? Here's where we actually send guests, and the honest answers we give them.",
       },
-      { kind: "h2", text: "The Christmas lights" },
+      { kind: "h2", text: "The Christmas Lights" },
       {
-        kind: "venueGroup",
+        kind: "h3",
+        text: "Gatlinburg Winter Magic",
+        meta: "Downtown Gatlinburg · Early November through mid-February · Free to walk or drive",
+      },
+      {
+        kind: "p",
+        text: "Gatlinburg wraps its whole downtown in lights for Winter Magic, and the Parkway stretch is very walkable — this is the \"park once and stroll\" option. If you'd rather ride, the Trolley Ride of Lights runs guided tours on select nights in season; our [best-time-to-visit guide](https://alderfordhomes.com/blog/best-time-to-visit-smoky-mountains) covers both in more detail.",
+      },
+      {
+        kind: "h3",
+        text: "Pigeon Forge Winterfest Driving Tour of Lights",
+        meta: "Throughout Pigeon Forge · Early November through the end of January · Free, self-guided",
+      },
+      {
+        kind: "p",
+        text: "Winterfest is the drive-through counterpart: millions of lights along the Parkway and through town, seen from the warmth of your car. Download the route map before you go, start after dinner, and take it slow — the displays reward an unhurried pace.",
+      },
+      {
+        kind: "p",
+        text: "Our tip for the \"drive or walk?\" question we hear every week: walk Gatlinburg, drive Pigeon Forge. You get both towns at their best.",
+      },
+      { kind: "h2", text: "Snow Tubing at Ober Mountain" },
+      {
+        kind: "h3",
+        text: "Ober Mountain, Gatlinburg",
+        meta: "Ski and tubing season · Roughly late November into March, weather permitting",
+      },
+      {
+        kind: "p",
+        text: "Ober is Tennessee's ski area, sitting above Gatlinburg, and its snow tubing hill is the winter outing families ask us about most. Tubing runs in timed sessions, and the park makes its own snow, so the season starts earlier and lasts longer than the weather alone would allow.",
+      },
+      {
+        kind: "p",
+        text: "Book your session ahead — holiday weeks and weekends sell out, sometimes well in advance. And check Ober's slope report the morning you go, because early and late season schedules shift with conditions.",
+      },
+      { kind: "h2", text: "What's Open — and What Isn't" },
+      {
+        kind: "p",
+        text: "The good news: the Parkway towns don't close for winter. Most attractions, restaurants, and dinner shows in Gatlinburg and Pigeon Forge stay open, and Dollywood's Smoky Mountain Christmas runs from early November into early January — we cover dates and planning in our [best-time-to-visit post](https://alderfordhomes.com/blog/best-time-to-visit-smoky-mountains).",
+      },
+      {
+        kind: "p",
+        text: "The national park is open year-round, too, and a quiet winter hike is one of the season's real pleasures. But two things change:",
+      },
+      {
+        kind: "list",
         items: [
-          {
-            name: "Gatlinburg Winter Magic",
-            pills: ["Through Feb 15, 2027", "Free", "Best on foot"],
-            text: "Gatlinburg wraps its downtown in lights, and the Parkway stretch is very walkable - this is the \"park once and stroll\" option. In past years the city has also run a Trolley Ride of Lights on holiday evenings, so check gatlinburg.com to see if it's running this season.",
-          },
-          {
-            name: "Pigeon Forge Winterfest Driving Tour of Lights",
-            pills: ["Through Jan 31, 2027", "Free", "Self-guided"],
-            text: "The drive-through counterpart: millions of lights along the Parkway and through town, seen from the warmth of your car. Download the route map before you go, start after dinner, and take it slow.",
-          },
+          "**Some park roads close for the season.** The Roaring Fork Motor Nature Trail closes for winter (it reopens in spring), and Kuwohi Road does the same.",
+          "**Open roads can still close for weather.** Newfound Gap Road stays open year-round, but it shuts temporarily whenever snow and ice move in — so check the park's road status before any winter drive over the mountains.",
         ],
       },
       {
         kind: "p",
-        label: "Drive or walk?",
-        text: "Walk Gatlinburg, drive Pigeon Forge. You get both towns at their best.",
-      },
-      { kind: "h2", text: "Snow tubing in Gatlinburg" },
-      {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Ober Gatlinburg (also called Ober Mountain)",
-            pills: ["Tennessee's only ski area", "Timed sessions", "Weather permitting"],
-            text: "Ober sits above Gatlinburg, and its tubing hill is the winter outing families ask us about most. The park makes its own snow, so the season usually runs from around late November into March. Daily slots are limited, so book ahead for weekends and holiday weeks, and check Ober's site the morning you go. There's also evening Cosmic Tubing with lights and music, and younger kids have age and height rules worth reading before you buy.",
-          },
-        ],
-      },
-      { kind: "h2", text: "What stays open, and what doesn't" },
-      {
-        kind: "p",
-        text: "The Parkway towns don't close for winter. Most restaurants and attractions in Gatlinburg and Pigeon Forge keep going, but a few of the biggest names change their schedule after the holidays:",
-      },
-      {
-        kind: "checklist",
-        items: [
-          {
-            title: "Dollywood",
-            text: "- Smoky Mountain Christmas runs through January 3, 2027. The park then closes until its new season in March.",
-          },
-          {
-            title: "Anakeesta",
-            text: "- open daily through January 10, 2027 (closed Christmas Day), then Friday through Sunday for the quiet part of winter.",
-          },
-          {
-            title: "Dinner shows",
-            text: "- the Christmas shows at Dolly Parton's Stampede and Pirates Voyage end January 3. Both usually take a winter break after that and come back on select dates in February, so check the calendar before you promise the kids.",
-          },
-          {
-            title: "Christmas Day",
-            text: "- runs quiet everywhere. Plan the big outings for the days around it.",
-          },
-        ],
-      },
-      {
-        kind: "p",
-        label: "And the national park?",
-        text: "Open all year, and a quiet winter hike is one of the season's real pleasures. But Kuwohi Road and the Roaring Fork Motor Nature Trail close for the season, and Newfound Gap Road shuts whenever snow and ice move in.",
-        relatedSlug: "smoky-mountains-winter-road-closures",
-      },
-      {
-        kind: "p",
-        note: true,
-        text: "Dates here are for the 2026-27 season. Winter hours shift with the weather, so check each attraction's own site or call ahead before you build a day around it.",
+        text: "One more caveat: Christmas Day itself runs quiet. Many places close or keep short hours on December 25, so plan the big outings for the days around it and check hours ahead.",
       },
     ],
   },
@@ -209,11 +196,11 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "best-breakfast-pancakes-smoky-mountains",
-    title: "Best Breakfast & Pancakes in the Smokies: A Field Guide to the Great Pancake Debate",
+    title: "Best Breakfast & Pancakes in the Smokies: A Friendly Field Guide to the Great Pancake Debate",
     eyebrow: "Breakfast Guide",
     excerpt:
-      "Ask where to get the best pancakes in the Smokies and you'll start an argument. Here are the six names that keep coming up, and how to pick yours.",
-    readTime: "3 min read",
+      "Ask a room of Smoky Mountain travelers where to get the best pancakes and you will not get an answer - you will get an argument, a friendly one, with regulars defending their favorite like family.",
+    readTime: "4 min read",
     publishedAt: "2026-12-25",
     heroImage:
       "https://images.unsplash.com/photo-1506084868230-bb9d95c24759?w=1600&q=80&auto=format&fit=crop",
@@ -221,89 +208,87 @@ export const blogPosts: BlogPost[] = [
     ctaGrid: true,
     ctaHeadline: "Save room for a slow morning after",
     ctaBody:
-      "The best part of a pancake run is what comes next: nowhere to be, coffee on the porch, and the mountains doing their morning show.",
+      "The best part of a pancake run is what comes after it: nowhere to be, coffee on the porch, and the mountains doing their morning show. Our three Sevierville cabins - Chasing Sunset, Take Me To The River, and The WTH Cabin - sit a short drive from both Parkways, so breakfast out and a slow morning back are never either-or.",
     body: [
       {
         kind: "p",
-        lead: true,
-        text: "Ask a room of Smoky Mountain travelers where to get the best pancakes and you won't get an answer - you'll get an argument, a friendly one, with regulars defending their favorite like family.",
+        text: "We know, because it happens in the local groups constantly. One recent thread asking \"best pancakes in the Smokies?\" passed a hundred comments and settled absolutely nothing. So instead of a winner, here is the field - the names that come up again and again, what each one does best, and how to pick your morning. (For dinners and everything after breakfast, see our [Where to Eat in Gatlinburg guide](https://alderfordhomes.com/blog/where-to-eat-in-gatlinburg).)",
+      },
+      { kind: "h2", text: "The original" },
+      {
+        kind: "h3",
+        text: "Pancake Pantry",
+        meta: "Est. 1960 · Tennessee's original · Expect a line",
       },
       {
         kind: "p",
-        text: "It happens in the local groups constantly. One recent thread passed a hundred comments and settled absolutely nothing. So instead of a winner, here's the field: the names that come up again and again, and what each one does best.",
+        text: "Tennessee's first pancake specialty restaurant, still family-run on the Gatlinburg Parkway, and the place that started this whole debate. The menu runs to more than twenty kinds of pancakes, from wild blueberry to sweet potato, all made from scratch. The line out the door is part of the experience - go early, and carry a little cash; the Pantry was famously cash-only for most of its life, and old habits are good insurance here.",
       },
-      { kind: "h2", text: "Gatlinburg" },
+      { kind: "h2", text: "The loyalists' pick" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Pancake Pantry - the original",
-            pills: ["Est. 1960", "7am-3pm", "Expect a line"],
-            text: "Tennessee's first pancake specialty restaurant, on the Gatlinburg Parkway, and the place that started this whole debate. More than twenty kinds of pancakes, and a line out the door that's part of the experience. It was famously cash-only for years, but it now takes cards, Apple Pay, and Google Pay.",
-          },
-          {
-            name: "Log Cabin Pancake House - the great divider",
-            pills: ["Since 1976", "7am-2pm", "Free parking"],
-            text: "No name splits a pancake thread like this one. Half the room swears it's the best breakfast in Gatlinburg; the other half had one off morning and never forgave it. It's a family-owned, hand-hewn log building on Airport Road with buttermilk pancakes, crepes, and all-you-can-eat biscuits and gravy. Try it and pick your side.",
-          },
-          {
-            name: "Crockett's Breakfast Camp - the big breakfast",
-            pills: ["7am-1pm", "Online waitlist", "Come hungry"],
-            text: "A camp-style dining room built for appetites: thick pancakes, loaded skillets, and famous cinnamon rolls. This is the one we point hikers to before a long day in the park. Join the online waitlist before you leave and let the line work while you drive.",
-          },
-          {
-            name: "Little House of Pancakes - the loyalists' pick",
-            pills: ["East Parkway", "7am-2pm", "No fuss"],
-            text: "A small, unpretentious spot about a mile from downtown that regulars defend with real passion. If your favorite breakfast place back home is the one nobody writes about, this will feel familiar in the best way.",
-          },
-        ],
-      },
-      { kind: "h2", text: "Pigeon Forge" },
-      {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Reagan's House of Pancakes - for the whole crew",
-            pills: ["7am-12:30pm", "Breakfast buffet", "Two locations"],
-            text: "Reagan's answers the debate with abundance: a full buffet with pancakes, toppings, and a fruit bar, or a big menu if you'd rather order your own stack. With two spots on the Parkway, it's the easy call for a group that all wants something different.",
-          },
-          {
-            name: "Sawyer's Farmhouse - the strawberry stack",
-            pills: ["Family-owned", "Made from scratch", "Opens 7am"],
-            text: "Fluffy, made-from-scratch pancakes with warm homemade syrup. The strawberry pancakes got a specific shout in that big thread. The original is on the Parkway, and there's now a second location on Wears Valley Road. Weekday closing can be as early as noon from January to March.",
-          },
-        ],
+        kind: "h3",
+        text: "Little House of Pancakes",
+        meta: "East Parkway · Local favorite · No fuss",
       },
       {
         kind: "p",
-        text: "And a nod to the smaller spots. Flapjack's Pancake Cabin and the little diners along both Parkways have their own regulars, and half the fun of a Smokies trip is finding yours.",
+        text: "A small, unpretentious spot on Gatlinburg's East Parkway that locals defend with real passion. Pancakes, Belgian waffles, and hearty omelets - the Panhandler is the one regulars name - served without ceremony and without the downtown crowds. If your favorite breakfast place back home is the one nobody writes about, this will feel familiar in the best way.",
       },
-      { kind: "h2", text: "How to choose" },
+      { kind: "h2", text: "The big breakfast" },
       {
-        kind: "checklist",
-        items: [
-          { title: "The classic experience, line and all:", text: "Pancake Pantry." },
-          { title: "Usually a shorter wait:", text: "Log Cabin or Little House." },
-          { title: "The biggest breakfast before a hike:", text: "Crockett's." },
-          { title: "A crowd that can't agree:", text: "Reagan's." },
-          { title: "The one a stranger insisted on by name:", text: "Sawyer's strawberry pancakes." },
-        ],
+        kind: "h3",
+        text: "Crockett's Breakfast Camp",
+        meta: "Parkway, near the park entrance · Camp-style · Come hungry",
       },
       {
         kind: "p",
-        label: "How to beat the lines:",
-        text: "every famous name here is busiest between about 8 and 10 on weekend mornings. Go at opening, go on a weekday, or use an online waitlist where there is one. Most of these kitchens close by early afternoon, so this is a start-the-day plan.",
+        text: "A mountain-camp dining room built for appetites: thick griddle cakes, loaded skillets, and giant cinnamon rolls, including a fried one people plan trips around. This is the breakfast we point hikers to before a long day in the national park. Crockett's offers an online waitlist, so join it before you leave and let the line work while you drive.",
+      },
+      { kind: "h2", text: "The great divider" },
+      {
+        kind: "h3",
+        text: "Log Cabin Pancake House",
+        meta: "Airport Road · Family-owned since the '70s · Free parking",
       },
       {
         kind: "p",
-        label: "Need dinner too?",
-        text: "Barbecue, steaks, and trout are in our Gatlinburg restaurant guide.",
-        relatedSlug: "where-to-eat-in-gatlinburg",
+        text: "No name splits a pancake thread like this one. Half the room swears it is the best breakfast in Gatlinburg; the other half had one off morning and never forgave it. Our honest take: a family-owned log building just off the Parkway, cornmeal and Caribbean pancakes you won't find elsewhere, crepes, easy parking, and usually a shorter wait than the Pantry. Try it and pick your side - everyone does.",
+      },
+      { kind: "h2", text: "Over in Pigeon Forge" },
+      {
+        kind: "h3",
+        text: "Reagan's House of Pancakes",
+        meta: "Two Parkway locations · Breakfast buffet · Bring the whole crew",
       },
       {
         kind: "p",
-        note: true,
-        text: "Hours are the ones each restaurant listed in December 2026. They shift with the season, especially at the smaller family-run spots, so check before you head out.",
+        text: "Reagan's answers the debate with abundance: a full breakfast buffet with pancakes and toppings, or a big menu if you'd rather order your stack - peach, peanut butter, M&M's, and fruit roll-ups stuffed with berries and cream cheese. With two locations on the Parkway, it is the easy call for a big group that all wants something different.",
+      },
+      {
+        kind: "h3",
+        text: "Sawyer's Farmhouse Breakfast",
+        meta: "Parkway, Pigeon Forge · Made from scratch · Strawberry pancakes",
+      },
+      {
+        kind: "p",
+        text: "A family-owned farmhouse where the pancakes are made from scratch each day and the syrups are homemade - maple, cinnamon, blueberry, even peanut butter. The strawberry pancakes got a specific shout in that big thread, and the strawberry-and-banana stack is the one we'd order first.",
+      },
+      {
+        kind: "p",
+        text: "And a nod to the smaller spots - Flapjack's Pancake Cabin and the little diners scattered along both Parkways all have their own regulars, and half the fun of a Smokies trip is finding yours.",
+      },
+      { kind: "h2", text: "How to beat the lines" },
+      {
+        kind: "p",
+        text: "Every famous name on this list is busiest between about 8 and 10 on weekend mornings. Go at opening, go on a weekday, or use an online waitlist where one is offered. Breakfast here is a morning-only affair - most of these kitchens close by early afternoon, so a pancake run is a start-the-day plan, not a lunch plan.",
+      },
+      {
+        kind: "p",
+        text: "So how do you choose? Want the classic experience, line and all: the Pantry. Want the shortest wait: Log Cabin or Little House. Want the biggest breakfast before a hike: Crockett's. Want to feed a crowd with options: Reagan's. Want the one a stranger in a thread insisted on by name: Sawyer's strawberry pancakes.",
+      },
+      {
+        kind: "p",
+        text: "Hours and open days shift with the season at the smaller, family-run spots - worth a quick check before you head out.",
       },
     ],
   },
@@ -312,8 +297,8 @@ export const blogPosts: BlogPost[] = [
     title: "Where to See Bears in the Smoky Mountains",
     eyebrow: "Wildlife Guide",
     excerpt:
-      "About 1,900 black bears live in the park. Here's where to look, what time to go, and how to keep both you and the bear safe.",
-    readTime: "3 min read",
+      "Seeing a black bear in the wild is the moment most Smokies trips turn into a story - here's where we actually send guests to look.",
+    readTime: "4 min read",
     publishedAt: "2026-12-25",
     heroImage:
       "https://images.unsplash.com/photo-1588736474574-df2a4ac3bb5a?w=1600&q=80&auto=format&fit=crop",
@@ -321,96 +306,82 @@ export const blogPosts: BlogPost[] = [
     ctaGrid: true,
     ctaHeadline: "Dawn works at home, too",
     ctaBody:
-      "A quiet porch at first light is its own kind of lookout. Pick the cabin that fits your trip and spend your mornings close to the woods.",
+      "Some of our favorite wildlife moments happen before the coffee's even on - the early hours are when the woods around our Sevierville cabins are at their liveliest, and a quiet porch at first light is its own kind of lookout. However you spend your mornings, we'd love to host the trip around them.",
     body: [
       {
         kind: "p",
-        lead: true,
-        text: "Seeing a black bear in the wild is the moment most Smokies trips turn into a story. Here's where we actually send guests to look.",
-      },
-      {
-        kind: "p",
-        text: "The park has roughly 1,900 black bears, about two per square mile, and the densest black bear population in the country. The secret is less about luck and more about timing: go early, go slow, and scan the edges of open fields.",
+        text: "There are roughly 1,900 black bears in the park, which works out to about two per square mile, so your odds are better here than almost anywhere in the country. The secret is less about luck and more about timing: go early, go slow, and scan the edges of open fields. Here's where to point the car.",
       },
       { kind: "h2", text: "Start with the classic" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Cades Cove",
-            pills: ["11-mile one-way loop", "Sunrise to sunset", "Arrive early"],
-            text: "This is the answer we give first. The loop circles a wide, open valley, and bears come out of the tree line to feed in the fields, most often in the first light of morning or the last hours before sunset. Drive slowly, scan the field edges and old orchard trees, and pull fully into a pull-off when you spot something. From about May through September, the loop is closed to cars all day on Wednesdays so walkers and cyclists can have it to themselves.",
-          },
-        ],
+        kind: "h3",
+        text: "Cades Cove",
+        meta: "11-mile one-way loop · Open sunrise to sunset · Arrive early",
+      },
+      {
+        kind: "p",
+        text: "This is the answer we give first, because it works first. The loop circles a wide, open valley, and bears come out of the tree line to feed in the fields - most often in the first light of morning or in the last hour before sunset. Drive it slowly, scan the field edges and the old orchard trees, and pull fully into a pull-off when you spot something.",
+      },
+      {
+        kind: "p",
+        text: "One thing to know before you go: from May through September, the loop closes to cars all day on Wednesdays so walkers and cyclists can have it to themselves. Lovely if that's your plan - a surprise if it isn't.",
       },
       { kind: "h2", text: "Close to Gatlinburg" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Cherokee Orchard Road",
-            pills: ["Quiet park road", "Short hop from downtown"],
-            text: "This is the way in to Roaring Fork, and it's worth taking slowly in its own right. Drive it at dawn or dusk and keep your eyes on the woods at the road's edge.",
-          },
-          {
-            name: "Roaring Fork Motor Nature Trail",
-            pills: ["5.5-mile one-way loop", "Closed in winter", "Opens April 23, 2027"],
-            text: "A narrow, winding, wooded loop where the park says black bears are often seen. It's a seasonal road, scheduled to run April 23 through November 28 in 2027. Coming in winter? Go to Cades Cove instead, which stays open year-round, weather permitting.",
-          },
-        ],
+        kind: "h3",
+        text: "Cherokee Orchard Road",
+        meta: "Quiet park road · Leads to Roaring Fork · Good on foot, too",
+      },
+      {
+        kind: "p",
+        text: "The road up to the Roaring Fork entrance earns its own mention. Bears are seen along Cherokee Orchard Road regularly - sometimes more often than inside the loop itself - and it's a short hop from downtown Gatlinburg. Drive it slowly at dawn or dusk, and keep your eyes on the woods at the road's edge.",
+      },
+      {
+        kind: "h3",
+        text: "Roaring Fork Motor Nature Trail",
+        meta: "5.5-mile one-way loop · In season only · Closed in winter",
+      },
+      {
+        kind: "p",
+        text: "When it's open, this narrow, winding loop through old-growth forest is one of the prettiest wildlife drives in the park. But be clear on this one: Roaring Fork is a seasonal road. It typically opens in mid-April and closes at the end of November, and it is closed all winter. If your trip falls between December and spring, take it off the list and go to Cades Cove instead - the Cove loop stays open year-round, weather permitting.",
       },
       { kind: "h2", text: "The quieter option" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Cataloochee Valley",
-            pills: ["North Carolina side", "Narrow gravel road", "Known for elk"],
-            text: "The valley most visitors never reach, which is the appeal. It's best known for elk, but bears live here too. Go in the early morning or evening. One caution: Hurricane Helene damaged the road, and recent reports say cars still can't reach the upper valley, so check the park's road status before making the long drive.",
-          },
-        ],
+        kind: "h3",
+        text: "Cataloochee Valley",
+        meta: "North Carolina side · Narrow mountain road in · Far fewer people",
       },
-      { kind: "h2", text: "What time of year is best?" },
       {
         kind: "p",
-        text: "The park says bear activity is especially high from May through August, and fall is busy too, as bears feed hard ahead of winter. They usually settle into dens between late October and mid-December. But Smokies bears sleep lightly, and a warm spell can bring one out for a wander. Sightings slow down in winter; they don't stop.",
+        text: "On the park's eastern edge, Cataloochee is the valley most visitors never reach - which is exactly the appeal. It's best known for its elk, but bears are part of the valley too, and the whole place moves at a slower pace than Cades Cove. The drive in is narrow and winding, partly gravel, so give yourself time and go in the early morning or evening, when the fields are most alive.",
+      },
+      { kind: "h2", text: "A few honest notes on timing" },
+      {
+        kind: "p",
+        text: "Bears here are most active from spring through fall, and fall is busy season for them - they're feeding hard ahead of winter. Winter is quieter, but not empty: Smokies bears don't settle into a true, months-long hibernation. They den up and sleep lightly, and a warm spell can bring one out for a wander. Sightings slow down in winter; they don't stop.",
       },
       { kind: "h2", text: "The part that keeps bears wild" },
       {
-        kind: "checklist",
-        items: [
-          {
-            title: "Stay at least 50 yards away.",
-            text: "That's half a football field, and getting closer on purpose is illegal in the park. Watch from the car, use a pull-off, and bring binoculars or a zoom lens.",
-          },
-          {
-            title: "Never feed a bear or leave food out.",
-            text: "Locals put it plainly: a fed bear is a dead bear. Once a bear learns that people mean food, it loses its fear of them, and that often ends with the bear being put down.",
-          },
-          {
-            title: "If you meet one on a trail, stay calm and give it room.",
-            text: "Never run or turn your back. If it follows you, change direction. If it keeps following, stand your ground and shout. If a black bear attacks, the park's advice is to fight back, not play dead.",
-          },
-          {
-            title: "Keep the dog home from the trail.",
-            text: "Dogs aren't allowed on most park trails, and they're involved in most incidents between people and black bears.",
-          },
-        ],
+        kind: "p",
+        text: "Stay at least 50 yards from any bear - that's a park rule, not a suggestion, and it's about half a football field. Watch from the car, use a pull-off, and bring binoculars or a zoom lens instead of walking closer. And never feed a bear. Locals put it plainly: a fed bear is a dead bear. A bear that learns people mean food stops being wary of people, and those are the bears that don't get to stay wild.",
       },
       {
         kind: "p",
-        note: true,
-        text: "Road seasons, closures, and bear activity all shift with the weather. Check the park's current conditions page and bear safety advice on nps.gov the morning you head out.",
+        text: "If you meet one on a trail, stay calm, back away slowly to give it room, and if it follows, stand your ground, make noise, and keep backing away. Most encounters end with the bear ambling off about its business.",
+      },
+      {
+        kind: "p",
+        text: "One practical caveat: road seasons, closures and bear activity shift with the weather and the year, so it's worth a quick check of the park's current conditions page the morning you head out.",
       },
     ],
   },
   {
     slug: "anakeesta-hours-seasons-tickets",
-    title: "Anakeesta, Explained: Hours, Seasons, Tickets & How a Visit Works",
+    title: "Anakeesta, Explained: Hours, Seasons, Tickets & How a Visit Actually Works",
     eyebrow: "Attraction Guide",
     excerpt:
-      "Is Anakeesta open in winter, what does a ticket include, and what costs extra? The practical guide we wish someone had handed us the first time.",
-    readTime: "3 min read",
+      "Anakeesta is the one Gatlinburg attraction almost every guest asks us about — so here's the practical guide we wish someone had handed us the first time.",
+    readTime: "4 min read",
     publishedAt: "2026-12-25",
     heroImage:
       "https://images.unsplash.com/photo-1641489193352-0fbe8fc64235?w=1600&q=80&auto=format&fit=crop",
@@ -418,94 +389,93 @@ export const blogPosts: BlogPost[] = [
     ctaGrid: true,
     ctaHeadline: "End the day above it all",
     ctaBody:
-      "Come back down to a hot tub and game room of your own. Take Me To The River Cabin is the closest of our three, about 15 minutes from downtown Gatlinburg.",
+      "However you time it, Anakeesta makes an easy day trip from a cabin — our three homes in Sevierville put you a short drive from the Parkway base station, with hot tubs, game rooms and mountain views of your own waiting when you come back down. Come see which one fits your trip.",
     body: [
       {
         kind: "p",
-        lead: true,
-        text: "Anakeesta is the one Gatlinburg attraction almost every guest asks us about. It's a mountaintop park 600 feet above downtown, with treetop walks, gardens, play areas, dining, and big Smokies views spread across more than 90 acres.",
+        text: "Anakeesta is a mountaintop park sitting 600 feet above downtown Gatlinburg, with treetop walks, gardens, play areas, dining and some of the best views in the Smokies spread across more than 90 acres. There's no driving up: every visit starts with a ride from the base station on the Parkway, and one ticket covers your whole day.",
       },
       {
         kind: "p",
-        text: "You can't drive up. Every visit starts with a ride from 576 Parkway, and one ticket covers your whole day.",
+        text: "Two questions come up again and again — does it close for the season, and how do tickets actually work? Here's what we tell our guests.",
       },
-      { kind: "h2", text: "The questions we hear most" },
+      { kind: "h2", text: "Is Anakeesta open year-round?" },
       {
-        kind: "qa",
-        items: [
-          {
-            q: "Is Anakeesta open year-round?",
-            a: "Mostly, but not every day. This winter it's open daily through January 10, 2027, except Christmas Day. After that it runs Friday through Sunday, 10am to 8pm, plus Martin Luther King Jr. Day on January 18. Hours are set date by date, so check the calendar on anakeesta.com for your exact day.",
-          },
-          {
-            q: "Can we just walk up and buy tickets?",
-            a: "Yes, at the booth at 576 Parkway. But on busy days the park can pause same-day sales when it reaches capacity, so buying online ahead is the safer choice in summer, fall color season, and the holidays.",
-          },
-          {
-            q: "Are there any discounts?",
-            a: "Anakeesta lists AAA, military, and Sevier County local discounts, but only on single-day tickets bought in person at the booth. Groups of 20 or more can ask about group pricing.",
-          },
-          {
-            q: "Can we leave and come back the same day?",
-            a: "Yes. Admission is good all day, so you can ride up in the morning, have lunch in town, and head back up for sunset.",
-          },
-          {
-            q: "Where do we park?",
-            a: "Anakeesta doesn't have its own parking. Use one of the city or private lots near the Parkway and walk to the base.",
-          },
-          {
-            q: "What happens if it rains?",
-            a: "Most of the park runs in rain, snow, and light wind. Storms and high wind can pause the rides. If they're closed for more than an hour after you've entered, the park offers a return voucher - ask at the ticket booth the same day.",
-          },
-        ],
+        kind: "p",
+        text: "Short answer: mostly — but not every day, and never on a fixed schedule.",
+      },
+      {
+        kind: "p",
+        text: "Anakeesta sets its hours date by date on its online calendar, and they shift with the seasons. Summer and October days run long, while the quiet weeks of winter run shorter, and after the holidays the park settles into a weekends-heavy rhythm — in January, that has meant Fridays through Sundays. The park also closes on Christmas Day (Christmas Eve is a short day), and it takes closure days during the quietest stretch of winter for maintenance and refresh work.",
+      },
+      {
+        kind: "p",
+        text: "Our honest advice: pick your day, then check the calendar on anakeesta.com for that exact date before you build plans around it. The hours for your Tuesday may look nothing like the hours for the Saturday after it.",
+      },
+      { kind: "h2", text: "Tickets: how they work" },
+      {
+        kind: "h3",
+        text: "One general admission ticket",
+        meta: "Good for one full day · ride up included · same-day re-entry allowed",
+      },
+      {
+        kind: "p",
+        text: "You can buy tickets two ways: online in advance, or in person at the base station on the Parkway. Yes — a group of seven can simply walk up and buy at the plaza. But here's the tip we give guests: tickets are date-specific, and on busy days the park can pause same-day sales once it reaches capacity. Buying online ahead skips the ticket line entirely and takes you straight to the ride up, which is worth a lot on a fall Saturday.",
+      },
+      {
+        kind: "p",
+        text: "Your ticket also lets you come and go the same day. Plenty of guests ride up in the morning, come down for lunch in town, and head back up for sunset — the ride up and down is unlimited all day.",
+      },
+      {
+        kind: "p",
+        text: "Groups of 20 or more go through Anakeesta's group sales program, so if you're bringing a reunion-sized crew, that's worth a look before you buy individual tickets.",
       },
       { kind: "h2", text: "The ride up" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Crystal Express Gondola",
-            pills: ["New in 2026", "About 4 minutes", "Fits strollers"],
-            text: "Enclosed cabins with glass walls and floors, which replaced the original Chondola. The views start before you even arrive, and it's the comfortable choice in cold or wet weather.",
-          },
-          {
-            name: "Ridge Rambler",
-            pills: ["Guided vehicle", "Included"],
-            text: "Prefer to keep your feet closer to the ground? The Ridge Rambler carries guests up the mountain road instead. Both rides are included with admission, and you can mix them.",
-          },
-        ],
-      },
-      { kind: "h2", text: "What's included, and what's extra" },
-      {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Included with admission",
-            pills: ["Treetop Skywalk", "AnaVista Tower", "Vista Gardens", "Play areas"],
-            text: "The Skywalk's 16 hanging bridges, the 86 steps up AnaVista Tower for a 360-degree view, the gardens, and the kids' play areas.",
-          },
-          {
-            name: "Sold separately",
-            pills: ["Astra Lumina", "Dueling zipline", "Mountain coasters", "Gem mining"],
-            text: "Astra Lumina, the after-dark walk through light and sound, uses timed entry and can sell out. The zipline and the two coasters, Hellbender and Rail Runner, are add-ons too.",
-          },
-        ],
+        kind: "h3",
+        text: "Crystal Express Gondola",
+        meta: "Enclosed glass cabins · about a four-minute ride",
       },
       {
         kind: "p",
-        label: "What about the fireflies?",
-        text: "The Firefly Experience lights up the park after dark from summer into fall, and it's due back in 2027.",
-        relatedSlug: "anakeesta-firefly-experience",
+        text: "The original Chondola was replaced in 2026 by the Crystal Express, an enclosed gondola with glass walls and floors — the views start before you even arrive. It's the comfortable choice in cold or wet weather, and strollers roll right in.",
+      },
+      {
+        kind: "h3",
+        text: "Ridge Rambler",
+        meta: "Open-air adventure vehicle · drives up the mountain road",
+      },
+      {
+        kind: "p",
+        text: "Prefer to keep your feet closer to the ground? The Ridge Rambler trucks carry guests up the mountain road instead. Both rides are included with admission, and you can mix them — gondola up for the view, Rambler down after dark.",
+      },
+      { kind: "h2", text: "What's included — and what's extra" },
+      {
+        kind: "h3",
+        text: "Included with general admission",
+        meta: "Treetop Skywalk · AnaVista Tower · Vista Gardens · play areas",
+      },
+      {
+        kind: "p",
+        text: "Your ticket covers the heart of the park: the Treetop Skywalk's 16 hanging bridges, the 86 steps up AnaVista Tower for a 360-degree view, Vista Gardens, and the TreeVenture, Treehouse Adventure and BirdVenture play areas. When it's running, the Firefly Experience lights the pathways after dark at no extra cost — we wrote about that one separately here: [Anakeesta's Firefly Experience and Its Multi-Year Expansion](https://alderfordhomes.com/blog/anakeesta-firefly-experience).",
+      },
+      {
+        kind: "h3",
+        text: "Sold separately",
+        meta: "Astra Lumina · dueling zipline · mountain coasters · gem mining",
+      },
+      {
+        kind: "p",
+        text: "Astra Lumina, the after-dark walk through light and sound, is its own ticket on top of admission — reserve it ahead, as it can sell out. The dueling zipline and the two mountain coasters, Hellbender and Rail Runner, are also add-ons, as is gem mining for the kids.",
       },
       { kind: "h2", text: "When to go" },
       {
         kind: "p",
-        text: "Plan on three to five hours. Arrive before noon if you can, since holiday lines are usually longest between noon and 3pm, and an early start means a quieter Skywalk. The other sweet spot is late afternoon: ride up, have dinner at the top, and watch the lights of Gatlinburg come on below you. Bring a layer either way, because it's cooler up top than on the Parkway.",
+        text: "Arrive early if you can. Lines for the ride up build toward midday, and an early start means a quieter Skywalk and softer light for photos. The other sweet spot is late afternoon into sunset: ride up, have dinner at the top, and watch the lights of Gatlinburg come on below you.",
       },
       {
         kind: "p",
-        note: true,
-        text: "Hours, prices, and add-ons change with the season. Check anakeesta.com for your exact date before you build a day around it.",
+        text: "One practical caveat: Anakeesta is a mountaintop, and it feels like one. Most of the park runs happily in rain, snow and light wind, but high wind or lightning can pause the lift and rides — so on a stormy day, check the park's updates before you head over, and bring a layer either way. It's noticeably cooler up top than on the Parkway.",
       },
     ],
   },
@@ -514,7 +484,7 @@ export const blogPosts: BlogPost[] = [
     title: "Rainy Day in Gatlinburg & Pigeon Forge: The Smokies Backup Plan",
     eyebrow: "Rainy Day Guide",
     excerpt:
-      "A washed-out forecast isn't a lost day. Here's where we send guests when it rains, from the aquarium to a museum with 20,000 salt and pepper shakers.",
+      "Rain happens in the Smokies — honestly, it's part of how the mountains stay this green.",
     readTime: "3 min read",
     publishedAt: "2026-12-25",
     heroImage:
@@ -523,76 +493,70 @@ export const blogPosts: BlogPost[] = [
     ctaGrid: true,
     ctaHeadline: "Come ride out the weather with us",
     ctaBody:
-      "Game rooms for the rematch, hot tubs for the rain watchers, and room for everyone to spread out. All three cabins have both.",
+      "Our three Sevierville cabins — Chasing Sunset, Take Me To The River, and The WTH Cabin — were made for days like this: game rooms for the rematch, hot tubs for the rain watchers, and room for everyone to spread out. Whatever the sky decides, we'd love to host your family.",
     body: [
       {
         kind: "p",
-        lead: true,
-        text: "Rain happens in the Smokies - it's part of how the mountains stay this green. When the trails turn to mud, some guests panic and some guests pivot. The ones who pivot usually have a wonderful day.",
+        text: "When the clouds settle over the ridges and the trails turn to mud, some guests panic and some guests pivot. The ones who pivot usually have a wonderful day. Here's where we actually send our guests when the forecast turns, because a rainy day in Gatlinburg and Pigeon Forge isn't a lost day — it's just a different trip.",
       },
       { kind: "h2", text: "Start with the aquarium" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Ripley's Aquarium of the Smokies",
-            pills: ["Downtown Gatlinburg", "Fully indoors", "2-3 hours"],
-            text: "The rainy-day anchor. A moving walkway carries you through an underwater tunnel while sharks and sea turtles drift overhead, and little kids can crawl through a tunnel and pop up beside the penguins. Go early: on a wet day, every family in town has the same idea by noon.",
-          },
-        ],
+        kind: "h3",
+        text: "Ripley's Aquarium of the Smokies",
+        meta: "Downtown Gatlinburg · Fully indoors · Easy two to three hours",
+      },
+      {
+        kind: "p",
+        text: "This is the rainy-day anchor, and it earns it. You ride a moving walkway through an underwater tunnel while sharks and sea turtles drift overhead, then come face to face with the penguins — little kids can even crawl through a tunnel and pop up right inside the penguin habitat. Go early in the day if you can; on rainy days, every family in town has the same idea by noon.",
       },
       { kind: "h2", text: "Make a small detour everyone talks about" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Salt and Pepper Shaker Museum",
-            pills: ["$3 adults", "Kids 12 & under free", "Under an hour"],
-            text: "More than 20,000 sets of salt and pepper shakers from around the world, in Winery Square on Gatlinburg's east side. Your admission counts toward a set in the gift shop. Winter hours are short: 10am to 2pm daily from January 1 to March 12, 2027.",
-          },
-          {
-            name: "Ole Smoky Candy Kitchen",
-            pills: ["Downtown Gatlinburg", "Fresh taffy"],
-            text: "Stand at the window and watch the taffy machine pull and fold, then walk in for a bag. It's a small, unhurried pleasure, and it pairs well with a wander through the shops while the rain passes.",
-          },
-        ],
+        kind: "h3",
+        text: "Salt and Pepper Shaker Museum",
+        meta: "Winery Square, Gatlinburg · Small and quirky · Under an hour",
+      },
+      {
+        kind: "p",
+        text: "More than 20,000 pairs of salt and pepper shakers, sorted by theme, color, and era, collected by an archaeologist who clearly never met a shaker she didn't like. Admission is just a few dollars and counts toward a purchase in the gift shop, so most people leave with a set. It's a short visit, and somehow it's the stop guests mention at checkout.",
+      },
+      { kind: "h2", text: "Slow down with something sweet" },
+      {
+        kind: "h3",
+        text: "Ole Smoky Candy Kitchen",
+        meta: "The Village, Gatlinburg · Watch the taffy being pulled",
+      },
+      {
+        kind: "p",
+        text: "Stand at the window and watch the taffy machine pull and fold, then walk in for a bag that's still warm. It's a small, unhurried pleasure, and it pairs well with a wander through the shops while the rain passes. We point guests here in our [Gatlinburg restaurant guide](https://alderfordhomes.com/blog/where-to-eat-in-gatlinburg) too — some places earn a spot on every list.",
       },
       { kind: "h2", text: "Play it out on the Parkway" },
       {
+        kind: "h3",
+        text: "Indoor mini-golf and arcades",
+        meta: "Parkway, Pigeon Forge & Gatlinburg · Good for mixed ages",
+      },
+      {
         kind: "p",
-        text: "Both towns are lined with indoor mini-golf, arcades, mirror mazes, and laser tag, and rainy afternoons are exactly what they're built for. Let the kids pick one - giving them the choice turns a weather delay into a highlight. If the rain is light, some mountain coasters keep running, but each one sets its own weather rules, so call first.",
-        relatedSlug: "new-family-fun-pigeon-forge",
+        text: "Both towns are lined with indoor mini-golf courses, arcades, mirror mazes, and laser tag, and rainy afternoons are exactly what they're built for. Let the kids pick one — giving them the choice turns a weather delay into a highlight. And if the rain is light, know that most mountain coasters keep running in a drizzle; they only close for thunderstorms and downpours.",
       },
       { kind: "h2", text: "End the day with dinner and a show" },
       {
-        kind: "venueGroup",
-        items: [
-          {
-            name: "Dolly Parton's Stampede",
-            pills: ["Pigeon Forge", "Four-course meal", "Book ahead"],
-            text: "A four-course feast while horses thunder around the arena.",
-          },
-          {
-            name: "Pirates Voyage",
-            pills: ["Pigeon Forge", "Four-course meal", "Book ahead"],
-            text: "Pirate crews battle across an indoor lagoon while you eat, with sea lions and acrobatics along the way.",
-          },
-        ],
+        kind: "h3",
+        text: "Dolly Parton's Stampede & Pirates Voyage",
+        meta: "Pigeon Forge · Book ahead · Loud and lively, in the best way",
       },
       {
         kind: "p",
-        label: "Two honest notes:",
-        text: "dinner shows are big, joyful, and loud. For a sound-sensitive little one, bring ear protection or save it for another trip. And both shows usually take a break in January and return on select dates in February, so check the calendar first.",
+        text: "A four-course feast while horses thunder around the arena at the Stampede, or pirate crews battle across an indoor lagoon at Pirates Voyage — either one turns a washed-out evening into the night everyone remembers. One honest note: dinner shows are big, joyful, and loud, with music, cheering, and effects throughout. For a sound-sensitive little one, bring ear protection or save the show for another trip — we'd rather you know before you book.",
       },
       { kind: "h2", text: "Or don't go anywhere at all" },
       {
         kind: "p",
-        text: "Mountain rain often moves through by afternoon, so check the forecast again after breakfast before you rearrange everything. And if it settles in? Some of our guests end up liking the slow day best. A game-room tournament, a soak in the hot tub, a long movie with nowhere to be - that's a vacation day too, just a quieter one.",
+        text: "One caveat before you plan the whole day around the weather: mountain rain often moves through by afternoon, so check the forecast again after breakfast before you rearrange everything.",
       },
       {
         kind: "p",
-        note: true,
-        text: "Hours and prices change with the season, so check each place's own site or call ahead before you go.",
+        text: "And if it settles in for the day? Some of our guests end up liking the slow day best. A game-room tournament, the hot tub under a covered porch while the rain comes down, a long movie with nowhere to be — that's a vacation day too, just a quieter one.",
       },
     ],
   },
@@ -643,7 +607,7 @@ export const blogPosts: BlogPost[] = [
           {
             label: "Christmas & New Year's",
             title: "Dollywood's Smoky Mountain Christmas and Gatlinburg's Winter Magic",
-            text: "Dollywood's Smoky Mountain Christmas runs from early November through early January with millions of lights across the park. In town, Gatlinburg's Winter Magic kicks off in early November with lights that stay up into mid-February. Expect holiday-week crowds and book cabins well in advance if you want to be here for Christmas or New Year's itself.",
+            text: "Dollywood's Smoky Mountain Christmas runs from early November through early January with millions of lights across the park. In town, Gatlinburg's Winter Magic kicks off in early November with lights that stay up into mid-February. In past years a Trolley Ride of Lights has also run on holiday evenings - check gatlinburg.com for this season. Expect holiday-week crowds and book cabins well in advance if you want to be here for Christmas or New Year's itself.",
           },
           {
             label: "January & February",

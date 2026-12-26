@@ -100,6 +100,8 @@ export interface SearchFilters {
 
 export type BlogBlock =
   | { kind: "h2"; text: string }
+  | { kind: "h3"; text: string; meta?: string }
+  | { kind: "list"; items: string[] }
   | {
       kind: "p";
       text: string;
