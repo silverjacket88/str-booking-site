@@ -2,10 +2,22 @@ import Link from "next/link";
 import { BlogBlock } from "@/lib/types";
 import { getBlogPost } from "@/lib/data/blog";
 
-function Paragraph({ block, index }: { block: BlogBlock & { kind: "p" }; index: number }) {
+function RelatedLink({ slug }: { slug?: string }) {
+  const related = slug ? getBlogPost(slug) : undefined;
+  if (!related) return null;
   return (
+    <Link
+      href={`/blog/${related.slug}`}
+      className="mt-2 inline-block text-sm font-medium text-forest hover:text-forest-dark"
+    >
+      Read: {related.title} →
+    </Link>
+  );
+}
+
+function Paragraph({ block }: { block: BlogBlock & { kind: "p" } }) {
+  const paragraph = (
     <p
-      key={index}
       className={
         block.lead
           ? "text-lg leading-relaxed text-ink"
@@ -18,6 +30,13 @@ function Paragraph({ block, index }: { block: BlogBlock & { kind: "p" }; index: 
       {block.text}
     </p>
   );
+  if (!block.relatedSlug) return paragraph;
+  return (
+    <div>
+      {paragraph}
+      <RelatedLink slug={block.relatedSlug} />
+    </div>
+  );
 }
 
 export default function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
@@ -26,7 +45,14 @@ export default function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
       {blocks.map((block, i) => {
         switch (block.kind) {
           case "p":
-            return <Paragraph key={i} block={block} index={i} />;
+            return <Paragraph key={i} block={block} />;
+
+          case "h2":
+            return (
+              <h2 key={i} className="pt-4 font-display text-2xl tracking-tight text-ink">
+                {block.text}
+              </h2>
+            );
 
           case "pricingTiles":
             return (
@@ -86,18 +112,7 @@ export default function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
                         {item.title}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.text}</p>
-                      {item.relatedSlug &&
-                        (() => {
-                          const related = getBlogPost(item.relatedSlug!);
-                          return related ? (
-                            <Link
-                              href={`/blog/${related.slug}`}
-                              className="mt-2 inline-block text-sm font-medium text-forest hover:text-forest-dark"
-                            >
-                              Read: {related.title} →
-                            </Link>
-                          ) : null;
-                        })()}
+                      <RelatedLink slug={item.relatedSlug} />
                     </div>
                   </div>
                 ))}
@@ -128,11 +143,18 @@ export default function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
 
           case "venueGroup":
             return (
-              <div key={i} className="border-t border-line pt-6 first:border-t-0 first:pt-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-forest">
-                  {block.category}
-                </p>
-                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div
+                key={i}
+                className={
+                  block.category ? "border-t border-line pt-6 first:border-t-0 first:pt-0" : ""
+                }
+              >
+                {block.category && (
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-forest">
+                    {block.category}
+                  </p>
+                )}
+                <div className={`grid gap-4 ${block.items.length > 1 ? "sm:grid-cols-2" : ""}`}>
                   {block.items.map((venue) => (
                     <div key={venue.name} className="rounded-lg border border-line bg-paper p-5">
                       <p className="font-display text-lg tracking-tight text-ink">{venue.name}</p>
@@ -149,6 +171,7 @@ export default function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
                         </div>
                       )}
                       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{venue.text}</p>
+                      <RelatedLink slug={venue.relatedSlug} />
                     </div>
                   ))}
                 </div>

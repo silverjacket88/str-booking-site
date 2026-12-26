@@ -99,7 +99,15 @@ export interface SearchFilters {
 }
 
 export type BlogBlock =
-  | { kind: "p"; text: string; label?: string; lead?: boolean; note?: boolean }
+  | { kind: "h2"; text: string }
+  | {
+      kind: "p";
+      text: string;
+      label?: string;
+      lead?: boolean;
+      note?: boolean;
+      relatedSlug?: string;
+    }
   | { kind: "pricingTiles"; items: { price: string; label: string; emphasized?: boolean }[] }
   | { kind: "qa"; items: { q: string; a: string }[] }
   | {
@@ -110,8 +118,8 @@ export type BlogBlock =
   | { kind: "checklist"; items: { title: string; text: string }[] }
   | {
       kind: "venueGroup";
-      category: string;
-      items: { name: string; text: string; pills?: string[] }[];
+      category?: string;
+      items: { name: string; text: string; pills?: string[]; relatedSlug?: string }[];
     };
 
 export interface BlogPost {

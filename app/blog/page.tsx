@@ -28,9 +28,9 @@ export default function BlogIndexPage() {
         actually lives here and hosts guests every week.
       </p>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
-          <BlogCard key={post.slug} post={post} />
+          <BlogCard key={post.slug} post={post} compact />
         ))}
       </div>
     </div>

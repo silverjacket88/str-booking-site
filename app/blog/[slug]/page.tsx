@@ -100,9 +100,9 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
       {related.length > 0 && (
         <div className="mt-14 border-t border-line pt-10">
           <h2 className="font-display text-2xl tracking-tight text-ink">More from the blog</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (
-              <BlogCard key={p.slug} post={p} />
+              <BlogCard key={p.slug} post={p} compact />
             ))}
           </div>
         </div>
