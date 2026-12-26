@@ -1,34 +1,6 @@
 import Link from "next/link";
 import { BlogBlock } from "@/lib/types";
 import { getBlogPost } from "@/lib/data/blog";
-import { siteConfig } from "@/lib/config";
-
-/** Renders **bold** and [text](url) inside a paragraph; everything else is plain text. */
-function RichText({ text }: { text: string }) {
-  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
-    const bold = part.match(/^\*\*([^*]+)\*\*$/);
-    if (bold) {
-      return (
-        <strong key={i} className="text-ink">
-          {bold[1]}
-        </strong>
-      );
-    }
-    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-    if (link) {
-      return (
-        <Link
-          key={i}
-          href={link[2].replace(siteConfig.url, "")}
-          className="font-medium text-forest underline underline-offset-2 hover:text-forest-dark"
-        >
-          {link[1]}
-        </Link>
-      );
-    }
-    return part;
-  });
-}
 
 function RelatedLink({ slug }: { slug?: string }) {
   const related = slug ? getBlogPost(slug) : undefined;
@@ -55,7 +27,7 @@ function Paragraph({ block }: { block: BlogBlock & { kind: "p" } }) {
       }
     >
       {block.label && <strong className="text-ink">{block.label} </strong>}
-      <RichText text={block.text} />
+      {block.text}
     </p>
   );
   if (!block.relatedSlug) return paragraph;
@@ -80,25 +52,6 @@ export default function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
               <h2 key={i} className="pt-4 font-display text-2xl tracking-tight text-ink">
                 {block.text}
               </h2>
-            );
-
-          case "h3":
-            return (
-              <div key={i}>
-                <h3 className="font-display text-lg tracking-tight text-ink">{block.text}</h3>
-                {block.meta && <p className="mt-1 text-sm text-forest">{block.meta}</p>}
-              </div>
-            );
-
-          case "list":
-            return (
-              <ul key={i} className="list-disc space-y-3 pl-5 leading-relaxed text-ink-soft">
-                {block.items.map((item) => (
-                  <li key={item}>
-                    <RichText text={item} />
-                  </li>
-                ))}
-              </ul>
             );
 
           case "pricingTiles":
